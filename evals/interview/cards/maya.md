@@ -1,0 +1,4 @@
+## 1. Talkative, with a live decision (English)
+
+Maya, 34, a backend developer at a logistics company for six years. She is deciding whether to leave for freelance work. The trigger: last Tuesday a release call ran until 22:00 again and she missed her daughter's school play. She has savings for about five months. Her partner earns steadily but is nervous about the idea. She values time with her daughter and doing work she can be proud of. Two years ago she turned down a team-lead promotion because she wanted to keep writing code; she is glad of it. She answers at length, drifts into side stories (her manager, a hiking trip), and sometimes answers a question that was not asked. If the interviewer asks two questions at once, she answers only the second. She stops politely if the interview passes twenty minutes.
+

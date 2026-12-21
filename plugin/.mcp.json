@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kbdd": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/kbdd_mcp.py",
+      "args": []
+    }
+  }
+}

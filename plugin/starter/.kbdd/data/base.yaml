@@ -1,0 +1,61 @@
+# What this base says about itself.
+#
+# The user's own base: who the user is, and the user's decisions. Sodan's setup
+# made it from a template; from now on it is the user's, and no update of Sodan
+# touches it.
+
+# How the base calls itself. Setup asks the user and may write another name.
+name: me
+
+# The language of the notes: the one the user writes and approves them in.
+# Setup writes the user's language here.
+language: en
+
+types:
+  # Who the user is: background, work, goals, what matters to the user.
+  - id: about
+    label: About
+  # One decision of the user: what was decided, why, the options rejected, and
+  # where it was decided. The type is described in Sodan's base, types/decision.md.
+  - id: decision
+    label: Decisions
+  # Entry points: the README.
+  - id: index
+    label: Indexes
+
+default: index
+
+# What a note must carry. Presence is checked, never the value.
+# Each section has an id beside its heading: the heading is in the base's language, and a client finds the section by its id.
+required:
+  - when: {type: decision}
+    section: Decision
+    id: decision
+  - when: {type: decision}
+    section: Reason
+    id: reason
+  - when: {type: decision}
+    section: Options rejected
+    id: options-rejected
+  - when: {type: decision}
+    section: Source
+    id: source
+  # A profile note keeps the user's own words, as dated quotes, under the summary.
+  - when: {type: about}
+    section: In my words
+    id: words
+  # A replaced note is not deleted while other notes cite it: it names what
+  # replaced it, and that note links back.
+  - when: {status: [superseded]}
+    section: Closed by
+    id: closed-by
+    backlink: true
+
+knowledge:
+  - README.md
+  - profile
+  - decisions
+
+# Sodan's system base: a note here may link to a rule there.
+bases:
+  sodan: sodan

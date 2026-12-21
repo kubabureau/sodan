@@ -1,0 +1,41 @@
+# What this base knows about itself.
+#
+# The knowledge of Sodan's own code: what ships with it, for the people and
+# agents who change it. The system base the plugin ships is `sodan`; this one
+# has its own name, so both can be connected on one machine.
+
+name: sodan-development
+
+# Order of the types is the order of chips on the map.
+types:
+  # The glossary (CONTEXT.md): what the project's words mean.
+  - id: glossary
+    label: Glossary
+  # How the plugin is built: modules, data flow, boundaries.
+  - id: architecture
+    label: Architecture
+  # One architecture decision: what was decided, why, and what was weighed. The
+  # Sodan journal lists these with the decisions of every base.
+  - id: adr
+    label: Decisions
+  # Entry points: the README.
+  - id: index
+    label: Indexes
+
+# A note that names no type is an entry point. A type outside the list fails the
+# build rather than being filed quietly.
+default: index
+
+# What a note must carry. Presence is checked, never the value.
+required:
+  # A replaced ADR is not deleted: other notes cite it. It names what replaced
+  # it, and that ADR links back.
+  - when: {status: [superseded]}
+    section: Closed by
+    backlink: true
+
+# Paths read as notes, from the repository root.
+knowledge:
+  - README.md
+  - CONTEXT.md
+  - docs

@@ -1,0 +1,4 @@
+# Built pages are derived and rebuilt with one command; everything else here is source.
+/kb.html
+/styleguide.html
+/atlas.html

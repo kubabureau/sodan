@@ -1,0 +1,6 @@
+{
+  "name": "sodan",
+  "version": "0.2.0",
+  "description": "An advisor for work with Claude Code: rules for every session, a journal of the user's decisions in kbdd bases, a first-day interview, and review panels.",
+  "author": { "name": "Boho Kuba" }
+}

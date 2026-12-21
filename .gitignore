@@ -1,0 +1,20 @@
+# Local secrets and settings, never committed
+.env
+
+# Personal instructions for Claude Code, next to the shared CLAUDE.md
+CLAUDE.local.md
+
+# macOS folder metadata
+.DS_Store
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+evals/interview/runs/

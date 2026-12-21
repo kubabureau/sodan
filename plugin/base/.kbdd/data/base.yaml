@@ -1,0 +1,37 @@
+# What this base says about itself.
+#
+# Sodan's system base: the rules and types that every user of Sodan reads. It
+# ships inside the plugin, and setup connects a copy of it read-only, so an
+# update replaces it whole and never meets an edit. A user's own record lives in
+# the user's own bases, never here.
+
+name: sodan
+
+# Sodan's machinery is written in plain technical English; a user's own record is
+# stored in the language the user approved it in.
+language: en
+
+# Order of the types is the order of chips on the map.
+types:
+  # A rule an agent follows when it works with the user's bases.
+  - id: rule
+    label: Rules
+  # A note type a user's base can declare: what it means, what it must carry,
+  # and the fragment of base.yaml that declares it.
+  - id: type
+    label: Types
+  # Entry points: the README.
+  - id: index
+    label: Indexes
+
+default: index
+
+required:
+  - when: {status: [superseded]}
+    section: Closed by
+    backlink: true
+
+knowledge:
+  - README.md
+  - rules
+  - types
