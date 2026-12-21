@@ -169,8 +169,8 @@ class SystemBase:
         if state not in ("absent", "read-only", "read-write"):
             raise StepFailed(self.elsewhere(state))
         if not copy.exists() or differences(ctx.plugin / "base", copy):
-            # No `kbdd build` here: the plugin's base ships built and passes `kbdd check` in the repository's tests, kbdd builds no
-            # page since ADR-0038, and kbdd refuses to build a base connected read-only. `kbdd check` below proves the copy is fresh.
+            # No `kbdd build` here: the plugin's base ships built and passes `kbdd check` in the repository's tests, `kbdd build` writes
+            # no page, and kbdd refuses to build a base connected read-only. `kbdd check` below proves the copy is fresh.
             replace_copy(ctx.plugin / "base", copy)
         if state == "read-write":
             kbdd(ctx, "disconnect", SYSTEM)  # only this copy, connected by an earlier Sodan or by hand: a mode is changed by reconnecting
@@ -257,8 +257,8 @@ class StarterBase:
         try:
             starter_base.make_starter(ctx.plugin / "starter", folder, answers.starter_name, answers.language, self.words(ctx))
             self.git(ctx, folder, "init", "-q")
-            # No `kbdd build`: it writes only the drawings and measures a base declares, the template declares none, and kbdd builds
-            # no page since its ADR-0038. If the template ever gets one, `kbdd check` below goes red and the step takes the base back.
+            # No `kbdd build`: it writes only the drawings and measures a base declares, the template declares none, and `kbdd build`
+            # writes no page. If the template ever gets one, `kbdd check` below goes red and the step takes the base back.
             self.git(ctx, folder, "add", "-A", "--", ".", f":(exclude){FINDER}")  # Finder's file, if the folder had one, is not the user's note
             has_email = self.run_git(ctx, folder, "config", "user.email")
             author = [] if has_email.returncode == 0 and has_email.stdout.strip() else FALLBACK_AUTHOR

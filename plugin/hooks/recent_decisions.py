@@ -27,7 +27,7 @@ def _neighbours_of(base: dict) -> set[str]:
 
 
 def _known_as(base: dict) -> set[str]:
-    # A neighbour is named by its declared name (kbdd ADR-0034) or by the word it is connected under; accept either.
+    # A neighbour is named by its declared name (kbdd ADR-0007) or by the word it is connected under; accept either.
     return {base["name"], base.get("declares") or base["name"]}
 
 

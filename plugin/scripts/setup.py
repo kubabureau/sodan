@@ -32,7 +32,7 @@ from setup_node import Node, Prerequisites
 __all__ = ["KBDD_VERSION", "STEPS", "Answers", "Change", "Context", "Step", "StepFailed", "main"]
 
 PLUGIN = Path(__file__).resolve().parents[1]
-KBDD_VERSION = "0.7.4"  # the one pin of kbdd; the plan shows the changelog's `### Bases` items up to it. 0.6.0 brought section ids
+KBDD_VERSION = "0.8.0"  # the one pin of kbdd; the plan shows the changelog's `### Bases` items up to it. 0.6.0 brought section ids
 # (the starter base declares them) and each base's language in `bases` (the interview reads it).
 
 # In order; a new step is one more entry here. The bases need kbdd, and the starter base names Sodan's base as a neighbour.
