@@ -4,6 +4,10 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+- `/sodan:setup` installs kbdd 0.8.0. Nothing changes for the user's bases.
+
 ## [0.2.0] - 2026-12-21
 
 - Session rules: before it advises, a session searches the user's bases and names the notes it found; it records each decision at the user's "yes"; it suggests a panel when a hard decision or a text is about to be accepted.
