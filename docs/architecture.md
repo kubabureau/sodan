@@ -73,3 +73,5 @@ The plugin itself has no Python dependency. These are the contributor's, in the 
 | `pytest` | runs the plugin's tests, on the project's Python and on 3.9 | the standard library's `unittest`, which needs more code per test |
 | `pyyaml` | lets the tests read a base's `base.yaml` and the frontmatter of its notes, to compare the starter base with the system base | parsing YAML by hand in the tests; the plugin's own scripts never parse YAML |
 | `ruff` | lints and formats the code; `plugin/ruff.toml` keeps the plugin's scripts on Python 3.9 syntax | separate linters and formatters |
+
+CI (`.github/workflows/ci.yml`) runs the contributor's checks on Ubuntu and on macOS. It uses three actions, each pinned to a commit: `actions/checkout`, `astral-sh/setup-uv`, which brings uv and through it both Pythons, and `actions/setup-node`, which brings the Node that kbdd needs; then it installs kbdd from npm at `KBDD_VERSION`, read from `plugin/scripts/setup.py`, so the pin has one place.
