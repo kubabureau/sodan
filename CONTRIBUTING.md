@@ -4,7 +4,7 @@ Sodan follows GitFlow. Work happens on a `feature/<name>` branch from `develop`,
 
 ## Tests
 
-We recommend [uv](https://docs.astral.sh/uv/): `uv sync` installs exactly the versions in `uv.lock`. Then:
+Install the dependencies with [uv](https://docs.astral.sh/uv/): `uv sync` installs exactly the versions in `uv.lock`. Then:
 
 ```bash
 uv run pytest tests -q
