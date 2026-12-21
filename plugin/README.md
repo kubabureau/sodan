@@ -11,6 +11,8 @@ claude plugin marketplace add kubabureau/claude-plugins
 claude plugin install sodan@kubabureau
 ```
 
+These two are the terminal's form. Inside Claude Code the same commands are `/plugin marketplace add kubabureau/claude-plugins` and `/plugin install sodan@kubabureau`.
+
 To work on the plugin from a local clone, start Claude Code with `claude --plugin-dir <clone>/plugin`: that session loads the clone's plugin in place of the installed one, and `/reload-plugins` picks up a change.
 
 ## Set up on a new machine

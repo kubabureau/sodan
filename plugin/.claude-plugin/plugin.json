@@ -1,6 +1,6 @@
 {
   "name": "sodan",
   "version": "0.2.1",
-  "description": "An advisor for work with Claude Code: rules for every session, a journal of the user's decisions in kbdd bases, a first-day interview, and review panels.",
+  "description": "Sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.",
   "author": { "name": "Boho Kuba" }
 }
