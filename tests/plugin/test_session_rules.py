@@ -16,10 +16,12 @@ def decision(title="t"):
     return {"kind": "decision", "title": title, "base": "me"}
 
 
-def test_resumed_session_is_live_again(plugin_data, tmp_path):
+def test_resumed_session_is_live_again(sodan_data, tmp_path):
     state.append_entry("R", decision())
     state.write_meta("R", cwd=str(tmp_path), started_at="t0", ended_at="t1")
-    data = {"session_id": "R", "cwd": str(tmp_path), "transcript_path": str(tmp_path / "r.jsonl"), "source": "resume"}
+    log = tmp_path / "r.jsonl"
+    log.write_text("{}")  # Claude Code resumes a session from its log
+    data = {"session_id": "R", "cwd": str(tmp_path), "transcript_path": str(log), "source": "resume"}
     subprocess.run([sys.executable, str(PLUGIN / "hooks" / "session_start.py")], input=json.dumps(data), capture_output=True, text=True)
     assert not state.read_meta("R").get("ended_at")
     assert state.pending_sessions(str(tmp_path), exclude="OTHER") == ([], 0)
@@ -40,7 +42,7 @@ def run_marks(session_id, n):
     return subprocess.Popen([sys.executable, "-c", code], cwd=PLUGIN / "hooks")
 
 
-def test_marking_while_appending_loses_nothing(plugin_data):
+def test_marking_while_appending_loses_nothing(sodan_data):
     state.append_entry("C", decision("first"))
     procs = [run_appends("C", 150), run_marks("C", 150)]
     for p in procs:
@@ -48,7 +50,7 @@ def test_marking_while_appending_loses_nothing(plugin_data):
     assert len(state.read_entries("C")) == 151
 
 
-def test_append_after_a_truncated_line_is_readable(plugin_data):
+def test_append_after_a_truncated_line_is_readable(sodan_data):
     state.append_entry("T", decision("a"))
     with open(state.session_dir("T") / "decisions.jsonl", "a") as f:
         f.write('{"kind": "deci')
@@ -58,7 +60,7 @@ def test_append_after_a_truncated_line_is_readable(plugin_data):
     assert index == 1
 
 
-def test_subfolder_of_the_same_project_is_the_same_folder(plugin_data, tmp_path):
+def test_subfolder_of_the_same_project_is_the_same_folder(sodan_data, tmp_path):
     project = tmp_path / "proj"
     (project / ".git").mkdir(parents=True)
     (project / "src").mkdir()
@@ -69,7 +71,7 @@ def test_subfolder_of_the_same_project_is_the_same_folder(plugin_data, tmp_path)
     assert others == 0
 
 
-def test_folders_outside_a_project_compare_exactly(plugin_data, tmp_path):
+def test_folders_outside_a_project_compare_exactly(sodan_data, tmp_path):
     (tmp_path / "a" / "b").mkdir(parents=True)
     state.append_entry("S", decision())
     state.write_meta("S", cwd=str(tmp_path / "a" / "b"), started_at="t0", ended_at="t1")
@@ -77,12 +79,12 @@ def test_folders_outside_a_project_compare_exactly(plugin_data, tmp_path):
 
 
 @pytest.mark.parametrize("bad", ["../../x", "a/b", "", ".."])
-def test_session_id_cannot_leave_the_data_folder(plugin_data, bad):
+def test_session_id_cannot_leave_the_data_folder(sodan_data, bad):
     with pytest.raises(ValueError):
         state.session_dir(bad)
 
 
-def test_entry_time_is_local_with_offset(plugin_data):
+def test_entry_time_is_local_with_offset(sodan_data):
     state.append_entry("L", decision())
     stamp = datetime.fromisoformat(state.read_entries("L")[0]["time"])
     assert stamp.utcoffset() == datetime.now().astimezone().utcoffset()

@@ -4,6 +4,9 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+- The session files, with the decisions not yet written, are in `~/.sodan/sessions` and no longer in the plugin's data folder, which Claude Code deletes when the plugin or its marketplace is removed. The first session start after the update moves them and leaves a link in the old place, so a session that is already open goes on. **Restart the sessions that were open during the update:** until then they run the cleanup of the old version, which has the error below.
+- The cleanup at a session start no longer deletes a session that holds an unwritten decision. It also finds a session's log after the session entered a git worktree, and leaves a session alone that is open with no message yet. A killed session whose log is gone is offered for a wrap-up.
+- `rm -rf ~/.sodan`, the last step of removing Sodan, now deletes the decisions not yet written too; the README says to run a wrap-up first.
 - `/sodan:setup` stops at once on a `python3` older than 3.9 (Ubuntu 20.04 has 3.8, RHEL 8 has 3.6), with the version it found and what to do. Before, an old Python failed later, without a reason.
 - The plan of `/sodan:setup` names a Node that has no npm beside it, as the user's step, before the "yes". Before, apply stopped at the kbdd step with the first steps already done.
 - A hook no longer fails a session when one of the plugin's modules is missing or cannot be read by the computer's `python3`: it ends quietly, as on any other error.

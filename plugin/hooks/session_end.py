@@ -21,7 +21,7 @@ except Exception:
 def main() -> None:
     data = json.load(sys.stdin)
     session_id = data.get("session_id")
-    if not session_id or state.data_dir() is None:
+    if not session_id:
         return
     fields = {"ended_at": state.now(), "transcript_path": data.get("transcript_path")}
     if not state.read_meta(session_id).get("cwd") and data.get("cwd"):

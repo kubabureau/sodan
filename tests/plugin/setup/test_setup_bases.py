@@ -97,6 +97,17 @@ def test_system_base_is_copied_connected_read_only_and_checked(machine, plugin, 
     assert SystemBase().check(ctx) is None
 
 
+def test_the_session_files_beside_the_base_stay(machine, plugin, kbdd):
+    """The hooks keep the session files in ~/.sodan too, and make the folder before setup ever ran."""
+    decisions = copy_of(machine).parent / "sessions" / "S" / "decisions.jsonl"
+    decisions.parent.mkdir(parents=True)
+    decisions.write_text("{}\n")
+    ctx = context(machine, plugin)
+    SystemBase().apply(ctx)
+    assert (copy_of(machine) / "README.md").exists()
+    assert decisions.read_text() == "{}\n"
+
+
 def test_system_base_copy_is_refreshed_when_the_plugin_changes(machine, plugin, kbdd):
     ctx = context(machine, plugin)
     SystemBase().apply(ctx)

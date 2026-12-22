@@ -21,7 +21,7 @@ except Exception:
 def main() -> None:
     data = json.load(sys.stdin)
     session_id, agent_id = data.get("session_id"), data.get("agent_id")
-    if not session_id or not agent_id or state.data_dir() is None:
+    if not session_id or not agent_id:
         return
     found = state.stream_for(session_id)
     if found is None:
