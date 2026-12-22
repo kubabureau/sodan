@@ -7,26 +7,32 @@
 Claude Code adds what this prints to the session's context. It never fails a session: on any error it prints nothing.
 """
 
-import contextlib
-import json
-import os
 import sys
-from pathlib import Path
 
-import sodan_state as state
+try:  # a hook must never break a session, so no import may fail it: a module of the plugin may be missing or unreadable to this python3
+    import contextlib
+    import json
+    import os
+    from pathlib import Path
 
-# The kbdd client and the rule of what a decision is live in scripts/, shared with the journal script.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import sodan_state as state
+    from move_sessions import move_sessions
 
-from kbdd_client import KbddClient, KbddUnavailable  # noqa: E402
-from recent_decisions import recent, render  # noqa: E402
+    # The kbdd client and the rule of what a decision is live in scripts/, shared with the journal script.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+    from kbdd_client import KbddClient, KbddUnavailable
+    from recent_decisions import recent, render
+except Exception:
+    sys.exit(0)
 
 
 def main() -> None:
     data = json.load(sys.stdin)
     session_id, cwd = data.get("session_id"), data.get("cwd")
-    if not session_id or not cwd or state.data_dir() is None:
+    if not session_id or not cwd:
         return
+    not_moved = move_from_plugin_data()
     meta = state.read_meta(session_id)
     # A resumed session is live again: clear its end, so no other session offers its wrap-up.
     state.write_meta(
@@ -39,6 +45,8 @@ def main() -> None:
     print(f"Sodan plugin: {plugin}")
     print(f"Sodan data: {state.data_dir()}")
     print(f"Sodan rules: {plugin / 'base' / 'rules' / 'session.md'} (read them now; they hold for this whole session)")
+    if not_moved:
+        print(not_moved)
 
     same, others = state.pending_sessions(cwd, exclude=session_id)
     for s in same:
@@ -49,6 +57,21 @@ def main() -> None:
         print(f"Sodan: {others} more in other folders.")
 
     print_recent_decisions(Path(cwd))
+
+
+def move_from_plugin_data() -> str:
+    """Bring the session files of 0.3.0 and earlier to Sodan's folder; the line to print when that fails, else nothing."""
+    plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA")
+    if not plugin_data:
+        return ""
+    try:
+        move_sessions(Path(plugin_data))
+    except Exception as e:
+        return (
+            f"Sodan: the session files in {Path(plugin_data) / 'sessions'} could not be moved to {state.data_dir()} ({e}). "
+            "Tell the user: decisions of earlier sessions may wait there. The next session start tries again."
+        )
+    return ""
 
 
 def print_recent_decisions(cwd: Path) -> None:

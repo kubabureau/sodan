@@ -15,3 +15,15 @@ def test_a_sitting_never_goes_to_a_public_base_without_asking():
     step = opening_step()
     assert "not public" in step
     assert "ask the user" in step.lower()
+
+
+def test_the_conductor_is_told_how_to_tell_a_public_base():
+    """ "Not public" alone is no check a conductor can run. kbdd declares no base public, so the step tells by the base's git remote,
+    and asks the user whenever that gives no plain answer."""
+    step = opening_step()
+    assert "`git -C <root> remote`" in step  # no remote: the base is on this computer only
+    assert "`gh repo view --json visibility -q .visibility`" in step
+    assert "`PUBLIC`" in step
+    asks = step[step.index("ask the user") - 300 :]
+    for case in ("`PUBLIC`", "gives no answer", "no base is clear"):
+        assert case in asks, case

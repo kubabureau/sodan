@@ -7,7 +7,7 @@ description: Use at the end of a working session, when the user says "wrap up", 
 
 This skill ends a session of Sodan. Its record is the session's decision file: the main session appended one entry at each "yes" of the user (see the session rules, `base/rules/session.md` in the plugin). Nothing is written to a base before the user answers in step 3.
 
-The session start printed four lines: `Sodan session: <id>`, `Sodan plugin: <folder>`, `Sodan data: <folder>`, `Sodan rules: …`. Below, `<plugin>` is the plugin folder, `<data>` the data folder and `<id>` the session id. Every command passes `--data`, because the agent's Bash does not get `CLAUDE_PLUGIN_DATA`. The decisions command is:
+The session start printed four lines: `Sodan session: <id>`, `Sodan plugin: <folder>`, `Sodan data: <folder>`, `Sodan rules: …`. Below, `<plugin>` is the plugin folder, `<data>` the data folder and `<id>` the session id. Every command passes `--data`, so it uses the same files as the hooks. The decisions command is:
 
 ```bash
 "<plugin>/scripts/decisions.py" list --data <data> --session <id> --unwritten

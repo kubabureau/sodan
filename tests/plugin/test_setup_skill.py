@@ -53,11 +53,20 @@ def test_the_skill_names_no_one_system_as_the_users_computer():
     assert "On Windows" in start and "does not support Windows yet" in start
 
 
+def test_a_python_older_than_the_floor_is_the_users_to_replace():
+    """setup.py refuses a python3 older than 3.9 in its first lines, and one older than 3.6 cannot even read it."""
+    start = section("Where the plugin is")
+    assert '"Sodan needs Python 3.9 or newer"' in start  # the script's own words, so the model knows the answer when it sees it
+    assert "`SyntaxError`" in start and "`python3 --version`" in start
+    assert "the user runs them" in start
+    assert "Never replace the system's own `python3`" in start
+
+
 def test_a_program_the_user_must_install_is_guided_and_then_checked_by_the_script():
     """Where setup cannot install a program itself, the user does it with the model's guidance, and the script checks the result."""
     show = section("2. Show the plan")
     assert "asks the user to install a program" in show
-    for program in ("git", "`python3`", "Node"):
+    for program in ("git", "`python3`", "npm", "Node"):
         assert program in show, program
     assert "the user runs them" in show
     assert "run the plan again: the script checks the result itself" in show

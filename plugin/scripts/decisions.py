@@ -30,7 +30,7 @@ KINDS = {"decision", "lesson", "question", "note"}
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="decisions.py")
-    # --data: the folder the session start printed as "Sodan data:"; without it, CLAUDE_PLUGIN_DATA (set for hooks only).
+    # --data: the folder the session start printed as "Sodan data:"; without it, ~/.sodan.
     data = argparse.ArgumentParser(add_help=False)
     data.add_argument("--data")
     commands = parser.add_subparsers(dest="command", required=True)

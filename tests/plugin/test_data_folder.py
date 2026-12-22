@@ -1,7 +1,4 @@
-"""How the main session finds the plugin's data folder.
-
-Claude Code gives CLAUDE_PLUGIN_DATA to hooks only, so the session-start hook prints the folder and the scripts take it as --data.
-"""
+"""How the main session finds the folder of the session files: the session-start hook prints it and the scripts take it as --data."""
 
 import json
 import os
@@ -16,9 +13,8 @@ ENTRY = {"kind": "decision", "title": "MIT", "decision": "MIT", "reason": "reach
 
 
 def agent_bash(script, *args):
-    """Run a script as the agent's Bash does: without CLAUDE_PLUGIN_DATA."""
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_DATA"}
-    return subprocess.run([sys.executable, str(PLUGIN / "scripts" / script), *args], capture_output=True, text=True, env=env)
+    """Run a script as the agent's Bash does."""
+    return subprocess.run([sys.executable, str(PLUGIN / "scripts" / script), *args], capture_output=True, text=True)
 
 
 def test_decisions_take_the_folder_as_data(tmp_path):
@@ -41,13 +37,13 @@ def test_stream_registers_with_data(tmp_path):
     assert "a1" in (data / "sessions" / "S" / "stream.json").read_text()
 
 
-def test_session_start_prints_the_data_folder(plugin_data, tmp_path):
+def test_session_start_prints_the_data_folder(sodan_data, tmp_path):
     hook_input = json.loads((FIXTURES / "sessionstart.json").read_text())
     hook_input |= {"session_id": "NOW", "cwd": str(tmp_path), "transcript_path": str(tmp_path / "x")}
     env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}
     hook = PLUGIN / "hooks" / "session_start.py"
     out = subprocess.run([sys.executable, str(hook)], input=json.dumps(hook_input), capture_output=True, text=True, env=env)
-    assert f"Sodan data: {plugin_data}" in out.stdout.splitlines()
+    assert f"Sodan data: {sodan_data}" in out.stdout.splitlines()
 
 
 # A command the main session or a skill runs that reads or writes the data folder.

@@ -4,6 +4,17 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+- The session files, with the decisions not yet written, are in `~/.sodan/sessions` and no longer in the plugin's data folder, which Claude Code deletes when the plugin or its marketplace is removed. The first session start after the update moves them and leaves a link in the old place, so a session that is already open goes on. **Restart the sessions that were open during the update:** until then they run the cleanup of the old version, which has the error below.
+- The cleanup at a session start no longer deletes a session that holds an unwritten decision. It also finds a session's log after the session entered a git worktree, and leaves a session alone that is open with no message yet. A killed session whose log is gone is offered for a wrap-up.
+- `rm -rf ~/.sodan`, the last step of removing Sodan, now deletes the decisions not yet written too; the README says to run a wrap-up first.
+- `/sodan:setup` stops at once on a `python3` older than 3.9 (Ubuntu 20.04 has 3.8, RHEL 8 has 3.6), with the version it found and what to do. Before, an old Python failed later, without a reason.
+- The plan of `/sodan:setup` names a Node that has no npm beside it, as the user's step, before the "yes". Before, apply stopped at the kbdd step with the first steps already done.
+- A hook no longer fails a session when one of the plugin's modules is missing or cannot be read by the computer's `python3`: it ends quietly, as on any other error.
+- `/sodan:panel` learns from a base's git remote whether the base is public before it opens a sitting there, and asks the user when the remote is public or gives no answer.
+- The plugin's README says what its context cost leaves out: the 13 tools of kbdd's MCP server, about 1,750 tokens when Claude Code loads them all. The numbers for setup and the panel follow the skills as they are now.
+
 ## [0.3.0] - 2026-12-22
 
 - `/sodan:setup` installs kbdd 0.9.0: `kbdd check` reports a stale reading of the neighbours as a notice, and finds a file a link names in another Unicode normal form on Linux. Nothing changes for the user's bases.

@@ -21,7 +21,7 @@ The bases hold what the user already decided. The memory of the conversation doe
 When the user says yes to a decision, append it at once to this session's decision file. Do not wait for the end of the session: a long conversation is compacted, and the reasons are lost.
 
 - **Which decisions.** One that could later be reversed, and whose reason someone would then want to know. Wording, file names and the order of words in a text are not decisions for the journal.
-- **How.** Run, with the session id, the plugin folder and the data folder that the session start printed (the agent's Bash does not get `CLAUDE_PLUGIN_DATA`, so `--data` is required):
+- **How.** Run, with the session id, the plugin folder and the data folder that the session start printed (always pass `--data`: the hooks and the scripts must use the same files):
 
   ```bash
   "<plugin>/scripts/decisions.py" add --data <data> --session <session-id> --json - <<'EOF'

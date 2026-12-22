@@ -7,17 +7,21 @@
 It writes no message text: a role that reports through SubagentHandback leaves no report in last_assistant_message.
 """
 
-import contextlib
-import json
 import sys
 
-import sodan_state as state
+try:  # a hook must never break a session, so no import may fail it: a module of the plugin may be missing or unreadable to this python3
+    import contextlib
+    import json
+
+    import sodan_state as state
+except Exception:
+    sys.exit(0)
 
 
 def main() -> None:
     data = json.load(sys.stdin)
     session_id, agent_id = data.get("session_id"), data.get("agent_id")
-    if not session_id or not agent_id or state.data_dir() is None:
+    if not session_id or not agent_id:
         return
     found = state.stream_for(session_id)
     if found is None:

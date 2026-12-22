@@ -26,7 +26,7 @@ def registered(tmp_path):
     return stream
 
 
-def test_append_and_last_event(plugin_data, tmp_path):
+def test_append_and_last_event(sodan_data, tmp_path):
     stream = registered(tmp_path)
     state.append_stream_line(stream, "facts", "took", None)
     state.append_stream_line(stream, "facts", "done", "findings/x/facts.md")
@@ -35,14 +35,14 @@ def test_append_and_last_event(plugin_data, tmp_path):
     assert stream.read_text().splitlines()[-1].endswith("facts — done: findings/x/facts.md")
 
 
-def test_subagent_stop_appends_stopped(plugin_data, tmp_path):
+def test_subagent_stop_appends_stopped(sodan_data, tmp_path):
     stream = registered(tmp_path)
     state.append_stream_line(stream, "facts", "took", None)
     assert stop("S", "a1").returncode == 0
     assert stream.read_text().splitlines()[-1].endswith("facts — stopped (hook)")
 
 
-def test_subagent_stop_skips_after_done(plugin_data, tmp_path):
+def test_subagent_stop_skips_after_done(sodan_data, tmp_path):
     stream = registered(tmp_path)
     state.append_stream_line(stream, "facts", "done", "facts.md")
     stop("S", "a1")
@@ -50,19 +50,19 @@ def test_subagent_stop_skips_after_done(plugin_data, tmp_path):
     assert "stopped" not in stream.read_text()
 
 
-def test_subagent_stop_silent_without_registration(plugin_data, tmp_path):
+def test_subagent_stop_silent_without_registration(sodan_data, tmp_path):
     out = stop("NOPE", "a1")
     assert (out.returncode, out.stdout) == (0, "")
 
 
-def test_subagent_stop_unknown_agent_id_is_silent(plugin_data, tmp_path):
+def test_subagent_stop_unknown_agent_id_is_silent(sodan_data, tmp_path):
     stream = registered(tmp_path)
     before = stream.read_text()
     stop("S", "zz")
     assert stream.read_text() == before
 
 
-def test_roles_added_as_they_start(plugin_data, tmp_path):
+def test_roles_added_as_they_start(sodan_data, tmp_path):
     stream = registered(tmp_path)
     state.add_stream_role("S", "a2", "judge")
     path, roles = state.stream_for("S")
@@ -70,7 +70,7 @@ def test_roles_added_as_they_start(plugin_data, tmp_path):
     assert roles == {"a1": "facts", "a2": "judge"}
 
 
-def test_stream_cli_register_add_role_append(plugin_data, tmp_path):
+def test_stream_cli_register_add_role_append(sodan_data, tmp_path):
     script = PLUGIN / "scripts" / "stream.py"
     stream = tmp_path / "stream.md"
     stream.write_text("# Panel stream\n\n")
@@ -86,7 +86,7 @@ def test_stream_cli_register_add_role_append(plugin_data, tmp_path):
     assert run("append", "--stream", str(stream), "--role", "opponent", "--event", "slept").returncode == 2
 
 
-def test_parallel_add_role_keeps_every_role(plugin_data, tmp_path):
+def test_parallel_add_role_keeps_every_role(sodan_data, tmp_path):
     """The conductor starts the critics in parallel, so their registrations can overlap; none may be lost."""
     registered(tmp_path)
     script = PLUGIN / "scripts" / "stream.py"

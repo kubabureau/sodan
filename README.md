@@ -24,7 +24,7 @@ At the start, a hook adds these lines to the session's context. They give the se
 ```text
 Sodan session: <session-id>
 Sodan plugin: ~/.claude/plugins/cache/kubabureau/sodan/<version>
-Sodan data: ~/.claude/plugins/data/sodan-kubabureau
+Sodan data: ~/.sodan
 Sodan rules: ~/.claude/plugins/cache/kubabureau/sodan/<version>/base/rules/session.md (read them now; they hold for this whole session)
 Sodan: decisions of the last 7 days in shop, me. Read the ones on your subject before you advise on it:
   <date>  shop  One process writes the orders  (decisions/<date>-one-process-writes-the-orders.md)
@@ -96,7 +96,7 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
-Setup installs no system program. When git or `python3` is missing, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
+Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
 
 ## What it touches
 
@@ -112,7 +112,7 @@ Setup first prints its plan, one line per change, and a step that is already don
 | kbdd's list of connected bases | `~/.kbdd/connections`: one line for each of the two bases | with the two bases; kbdd makes the folder when it is not there |
 | Sodan's block of rules, from [global-claude-md.md](plugin/base/rules/global-claude-md.md) | `~/.claude/CLAUDE.md`, between the lines `<!-- advisor:begin -->` and `<!-- advisor:end -->` | always; no other line of the file changes |
 
-Claude Code keeps the plugin itself under `~/.claude/plugins/`, with a data folder `~/.claude/plugins/data/sodan-kubabureau`: each session's decision file, and the session's folder, times and the path of its log.
+The hooks keep one folder for each session in `~/.sodan/sessions`: its decision file, and the session's folder, times and the path of its log. Claude Code keeps the plugin itself under `~/.claude/plugins/`; the plugin's data folder there, `~/.claude/plugins/data/sodan-kubabureau`, holds only a link to `~/.sodan/sessions`, for the sessions that began on version 0.3.0 or earlier.
 
 After setup, Sodan writes in your bases only: a note at your "yes", a `journal/` branch and its pull request at a wrap-up, and the folder of a panel's sitting, `findings/<date>-<subject>/`.
 
@@ -121,14 +121,14 @@ After setup, Sodan writes in your bases only: a note at your "yes", a `journal/`
 Sodan is free. It costs tokens of your Claude plan, as any session does:
 
 - **Every session:** a little over 2,000 tokens at the start: about 780 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and Sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
-- **A skill, when you call it:** about 4,000 tokens for a wrap-up or the interview, about 2,100 for setup, about 1,400 for a panel's conductor, about 500 for the journal and as much again for its list.
+- **A skill, when you call it:** about 4,000 tokens for a wrap-up or the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
 The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each was counted and what each part of the plugin does.
 
 ## What leaves the computer
 
-Sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in the plugin's data folder and start kbdd, a local program.
+Sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in `~/.sodan/sessions` and start kbdd, a local program.
 
 What a session reads from your bases becomes part of the conversation: the titles of the recent decisions at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
@@ -140,7 +140,7 @@ The network is used in four places. Setup downloads Node from nodejs.org, when t
 
 Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a terminal.
 
-1. **Write what is waiting.** Uninstalling the plugin deletes its data folder, and with it the decisions recorded but not yet written as notes. Run `/sodan:wrap-up` first, or keep the folder with `--keep-data` in the next step.
+1. **Write what is waiting.** The decisions recorded but not yet written as notes are in `~/.sodan/sessions`. Uninstalling the plugin leaves them there, but step 6 deletes them, and without the plugin there is no wrap-up. Run `/sodan:wrap-up` first.
 2. **Uninstall the plugin and its marketplace:**
 
    ```bash
@@ -157,7 +157,7 @@ Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a termi
 
 4. **Decide about your own base.** It is yours: a folder of markdown notes in git, readable without Sodan and without kbdd. To keep it, do nothing; to go on using it with kbdd after step 6, install kbdd yourself (`npm i -g @kubabureau/kbdd`). To remove it too, run `kbdd disconnect me` (or the name you gave it) in the same terminal, and delete its folder.
 5. **Take Sodan's block out of `~/.claude/CLAUDE.md`.** Open the file in an editor and delete the lines from `<!-- advisor:begin -->` to `<!-- advisor:end -->`, both included. When setup made the file, nothing else is in it, and the file can go.
-6. **Delete what setup installed:** Sodan's base, its Node and its kbdd.
+6. **Delete Sodan's folder:** its base, its Node and its kbdd, and the session files, with every decision not yet written (step 1).
 
    ```bash
    rm -rf ~/.sodan

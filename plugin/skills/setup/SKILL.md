@@ -28,6 +28,8 @@ The script runs by itself, with the `python3` of the computer:
 
 If the answer is that `python3` is missing, the script cannot start, so the user installs `python3` first. On a Mac, the answer names the developer tools, and the system shows a window that offers to install the Command Line Tools: tell the user to click "Install", wait until it ends (a few minutes), and say when it is done. On Linux, tell the user to install `python3` with the system's package manager (on Debian or Ubuntu: `sudo apt install python3`). Then start again from step 1.
 
+If the script stops with "Sodan needs Python 3.9 or newer", the `python3` of the computer is too old for Sodan, and the message names its version. If it stops with a `SyntaxError` instead, the `python3` is too old even to read the script: run `python3 --version` to learn the version, and tell the user that Sodan needs 3.9 or newer. In both cases the user installs a newer Python first, in a way that makes it the `python3` a new terminal finds: guide the user with the steps for their system, one at a time; the user runs them. Never replace the system's own `python3` (`/usr/bin/python3`): programs of the system need it as it is. When `python3 --version` prints 3.9 or newer in a new terminal, start again from step 1.
+
 ## 1. Look
 
 Run `"<plugin>/scripts/setup.py" plan --json`. The answer is a list of changes, each with `step`, `summary` and `details`.
@@ -39,7 +41,7 @@ Run `"<plugin>/scripts/setup.py" plan --json`. The answer is a list of changes, 
 
 Tell the user, in plain words, what setup would do: one short line per change, in the plan's order. Retell each `summary` in the user's language. Show the `details` of a change when they warn about something: a file in Sodan's base that differs (an edit made there is lost), what a kbdd update changes for the user's bases (an item marked **red** means a base needs a change, and the item says which), a base or a folder that stops a step. Other details on request.
 
-A change that asks the user to install a program (git, `python3`, or Node on a computer for which Sodan has no Node to download) is the user's work, not yours and not the script's: its details give the steps. Guide the user through them in plain words, one step at a time, with the exact command for the user's system when you know it; the user runs them. When the user says it is done, run the plan again: the script checks the result itself, and the change is gone when the program is there.
+A change that asks the user to install a program (git, `python3`, npm beside a Node that came without it, or Node on a computer for which Sodan has no Node to download) is the user's work, not yours and not the script's: its details give the steps. Guide the user through them in plain words, one step at a time, with the exact command for the user's system when you know it; the user runs them. When the user says it is done, run the plan again: the script checks the result itself, and the change is gone when the program is there.
 
 A change that says it cannot be done (for example a base named `sodan` already connected from another folder, or Sodan's lines in `~/.claude/CLAUDE.md` that are broken) needs the user first: explain what its details ask, in plain words, and wait. Running `apply` before it is fixed stops at that step.
 

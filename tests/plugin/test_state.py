@@ -18,7 +18,7 @@ def ended_session(session_id, cwd, entries, written=()):
     state.write_meta(session_id, cwd=str(cwd), started_at=f"2026-11-1{len(session_id)}T10:00:00Z", ended_at="2026-11-19T11:00:00Z")
 
 
-def test_append_then_read_keeps_order_and_marks_unwritten(plugin_data):
+def test_append_then_read_keeps_order_and_marks_unwritten(sodan_data):
     assert state.append_entry("s1", decision("a")) == 0
     assert state.append_entry("s1", decision("b")) == 1
     entries = state.read_entries("s1")
@@ -26,14 +26,14 @@ def test_append_then_read_keeps_order_and_marks_unwritten(plugin_data):
     assert all(e["written"] is None and e["time"] for e in entries)
 
 
-def test_truncated_last_line_is_skipped(plugin_data):
+def test_truncated_last_line_is_skipped(sodan_data):
     state.append_entry("s1", decision("a"))
     with open(state.session_dir("s1") / "decisions.jsonl", "a") as f:
         f.write('{"kind": "deci')
     assert [e["title"] for e in state.read_entries("s1")] == ["a"]
 
 
-def test_mark_written_sets_where(plugin_data):
+def test_mark_written_sets_where(sodan_data):
     state.append_entry("s1", decision("a"))
     state.append_entry("s1", decision("b"))
     state.mark_written("s1", 1, "team-notes https://github.com/x/y/pull/7")
@@ -42,7 +42,7 @@ def test_mark_written_sets_where(plugin_data):
     assert entries[1]["written"] == "team-notes https://github.com/x/y/pull/7"
 
 
-def test_pending_sessions_same_folder_only(plugin_data, tmp_path):
+def test_pending_sessions_same_folder_only(sodan_data, tmp_path):
     p, q = tmp_path / "p", tmp_path / "q"
     p.mkdir()
     q.mkdir()
@@ -57,7 +57,7 @@ def test_pending_sessions_same_folder_only(plugin_data, tmp_path):
     assert others == 1
 
 
-def test_pending_sessions_resolves_symlinks(plugin_data, tmp_path):
+def test_pending_sessions_resolves_symlinks(sodan_data, tmp_path):
     p = tmp_path / "p"
     p.mkdir()
     link = tmp_path / "link"
@@ -67,7 +67,7 @@ def test_pending_sessions_resolves_symlinks(plugin_data, tmp_path):
     assert [s.session_id for s in same] == ["A"]
 
 
-def test_pending_sessions_at_most_three_oldest_first(plugin_data, tmp_path):
+def test_pending_sessions_at_most_three_oldest_first(sodan_data, tmp_path):
     p = tmp_path / "p"
     p.mkdir()
     for sid in ["a", "bb", "ccc", "dddd"]:
@@ -77,26 +77,25 @@ def test_pending_sessions_at_most_three_oldest_first(plugin_data, tmp_path):
     assert others == 0
 
 
-def test_pending_sessions_excludes_the_current_session(plugin_data, tmp_path):
+def test_pending_sessions_excludes_the_current_session(sodan_data, tmp_path):
     p = tmp_path / "p"
     p.mkdir()
     ended_session("A", p, [decision()])
     assert state.pending_sessions(str(p), exclude="A") == ([], 0)
 
 
-def test_data_dir_unset_returns_none(monkeypatch):
-    monkeypatch.delenv("CLAUDE_PLUGIN_DATA", raising=False)
-    assert state.data_dir() is None
+def test_the_data_folder_is_sodans_own_and_not_the_plugins(plugin_data, home):
+    assert state.data_dir() == home / ".sodan"
 
 
-def test_meta_is_merged_not_replaced(plugin_data):
+def test_meta_is_merged_not_replaced(sodan_data):
     state.write_meta("s1", cwd="/p", started_at="t0")
     state.write_meta("s1", ended_at="t1")
     assert state.read_meta("s1") == {"cwd": "/p", "started_at": "t0", "ended_at": "t1"}
     assert json.loads((state.session_dir("s1") / "meta.json").read_text())["ended_at"] == "t1"
 
 
-def test_unended_session_with_quiet_log_counts_as_ended(plugin_data, tmp_path):
+def test_unended_session_with_quiet_log_counts_as_ended(sodan_data, tmp_path):
     # A session killed with SIGKILL never runs SessionEnd; a log quiet for 30 minutes ends it.
     p = tmp_path / "p"
     p.mkdir()
@@ -110,7 +109,7 @@ def test_unended_session_with_quiet_log_counts_as_ended(plugin_data, tmp_path):
     assert [s.session_id for s in same] == ["K"]
 
 
-def test_unended_session_with_fresh_log_is_live(plugin_data, tmp_path):
+def test_unended_session_with_fresh_log_is_live(sodan_data, tmp_path):
     p = tmp_path / "p"
     p.mkdir()
     log = tmp_path / "s.jsonl"
@@ -120,7 +119,7 @@ def test_unended_session_with_fresh_log_is_live(plugin_data, tmp_path):
     assert state.pending_sessions(str(p), exclude="X") == ([], 0)
 
 
-def test_forget_sessions_without_log(plugin_data, tmp_path):
+def test_forget_sessions_without_log(sodan_data, tmp_path):
     log = tmp_path / "kept.jsonl"
     log.write_text("{}")
     state.write_meta("kept", cwd="/p", transcript_path=str(log))
