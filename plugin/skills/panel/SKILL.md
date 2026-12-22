@@ -28,7 +28,7 @@ Say it in one message, for example: "Panel: facts, record, opponent, judge; crit
 
 ## 3. Open the sitting
 
-1. Create `findings/<YYYY-MM-DD>-<subject>/` in a base that is not public and keeps the work under review: the base the user names for it, or the one whose notes the text belongs to. The sitting holds the user's words, so when that base is public, or no base is clear, ask the user where the sitting goes.
+1. Create `findings/<YYYY-MM-DD>-<subject>/` in a base that is not public and keeps the work under review: the base the user names for it, or the one whose notes the text belongs to. The sitting holds the user's words, so first learn whether that base is public. kbdd declares no base public; the base's git remote tells. `<root>` is the base's `root` in the answer of kbdd's `bases`. `git -C <root> remote` prints nothing for a base that is on this computer only: it is not public. With a remote, run `gh repo view --json visibility -q .visibility` in `<root>`: `PRIVATE` or `INTERNAL` is not public. When the answer is `PUBLIC`, when the check gives no answer (no `gh`, a remote that is not on GitHub, an error), or when no base is clear, ask the user where the sitting goes, and create nothing before the answer.
 2. Create its `stream.md` with a title and the line `- HH:MM conductor — took: panel on <text>; roles <list>`, then register it: `stream.py register --data <data> --session <id> --stream <path>`.
 3. Write `conductor.md`: what only the conversation knows and the roles cannot read: the user's calls in this conversation and their words, options discussed and rejected, facts you checked in the session. The judge reads it.
 
