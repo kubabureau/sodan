@@ -149,7 +149,7 @@ def test_list_never_asks_gh_in_a_repository_without_a_remote(kbdd, capsys):
     assert lines[-1].endswith("; 0 in open PRs")
 
 
-def test_list_counts_unwritten_entries_of_this_session_and_the_offered_ones(kbdd, capsys, plugin_data, tmp_path):
+def test_list_counts_unwritten_entries_of_this_session_and_the_offered_ones(kbdd, capsys, sodan_data, tmp_path):
     folder = str(tmp_path / "project")
     state.write_meta("now", cwd=folder, started_at=state.now())
     state.write_meta("before", cwd=folder, started_at=state.now(), ended_at=state.now())
@@ -157,7 +157,7 @@ def test_list_counts_unwritten_entries_of_this_session_and_the_offered_ones(kbdd
     for session in ("now", "before", "before", "elsewhere"):
         state.append_entry(session, {"kind": "decision", "title": "x"})
     state.mark_written("before", 0, "base PR")
-    args = ("--data", str(plugin_data), "--session", "now", "--cwd", folder)
+    args = ("--data", str(sodan_data), "--session", "now", "--cwd", folder)
     assert run_list(capsys, FakeRunner({}), *args)[-1].startswith("waiting: 2 recorded, not yet written")
 
 

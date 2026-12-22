@@ -12,10 +12,12 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "plugin" / "scripts"))
+sys.path.insert(0, str(ROOT / "plugin" / "hooks"))
 
 import kbdd_command  # noqa: E402
 import setup_bases  # noqa: E402
 import setup_block  # noqa: E402
+import sodan_state  # noqa: E402
 
 HOME = Path("~")
 
@@ -66,3 +68,14 @@ def test_the_readme_tells_how_to_undo_what_setup_changes():
     }
     missing = [what for what, text in steps.items() if text not in removal]
     assert not missing, f"README.md, Remove Sodan, does not tell {missing}"
+
+
+def test_the_readme_names_the_session_files_and_warns_before_their_removal(monkeypatch, tmp_path):
+    """`rm -rf ~/.sodan` deletes the decisions not yet written, so the steps to remove Sodan name them before it."""
+    monkeypatch.setattr(sodan_state, "_given_data_dir", None)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    sessions = f"`~/{(sodan_state.data_dir() / 'sessions').relative_to(tmp_path)}`"
+    assert sessions in section(readme(), "What it touches")
+    removal = section(readme(), "Remove Sodan")
+    before = removal[: removal.index("rm -rf ~/.sodan")]
+    assert sessions in before and "/sodan:wrap-up" in before

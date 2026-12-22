@@ -1,7 +1,8 @@
 """The sodan plugin's state on disk: one folder per Claude Code session, holding its decision file and its metadata.
 
 Hooks and the plugin's scripts share this module. It uses the standard library only and never calls a model.
-Layout under $CLAUDE_PLUGIN_DATA:
+The files are in Sodan's own folder, ~/.sodan, because Claude Code deletes the folder it keeps for a plugin when the plugin or its
+marketplace is removed, and with it every decision not yet written. Layout:
 
     sessions/<session-id>/decisions.jsonl   one JSON object per decision, lesson or open question
     sessions/<session-id>/meta.json         cwd, started_at, ended_at, transcript_path
@@ -30,29 +31,28 @@ QUIET_MINUTES = 30
 FORGET_DAYS = 30  # as long as Claude Code keeps a session log by default
 
 
-def data_dir() -> Path | None:
-    value = os.environ.get("CLAUDE_PLUGIN_DATA")
-    return Path(value) if value else None
+_given_data_dir: Path | None = None  # a script's --data
+
+
+def data_dir() -> Path:
+    return _given_data_dir or Path.home() / ".sodan"
 
 
 def use_data_dir(path: str | None) -> None:
-    """Take the data folder from a script's --data.
+    """Take the data folder from a script's --data: the one the session start printed, so hooks and scripts use the same files.
 
-    Claude Code gives CLAUDE_PLUGIN_DATA to hooks only, not to the agent's Bash,
-    so the session-start hook prints the folder and the main session passes it back.
+    A session that began before the files moved here passes the plugin's data folder, whose `sessions` is a link to them.
     """
+    global _given_data_dir
     if path:
-        os.environ["CLAUDE_PLUGIN_DATA"] = path
+        _given_data_dir = Path(path)
 
 
 def session_dir(session_id: str) -> Path:
     """The session's folder. An id that is not a plain name is refused, so no caller can write outside the data folder."""
     if not SESSION_ID.fullmatch(session_id):
         raise ValueError(f"not a session id: {session_id!r}")
-    root = data_dir()
-    if root is None:
-        raise RuntimeError("CLAUDE_PLUGIN_DATA is not set")
-    return root / "sessions" / session_id
+    return data_dir() / "sessions" / session_id
 
 
 def now() -> str:
@@ -61,7 +61,7 @@ def now() -> str:
 
 
 @contextmanager
-def _locked(session_id: str):
+def locked(session_id: str):
     """One writer at a time on a session's files: the main session appends while a wrap-up may mark, and the
     conductor registers panel roles that start in parallel."""
     folder = session_dir(session_id)
@@ -76,7 +76,7 @@ def _locked(session_id: str):
 
 def append_entry(session_id: str, entry: dict) -> int:
     """Append one entry, unwritten, and return its index in the file."""
-    with _locked(session_id) as folder:
+    with locked(session_id) as folder:
         index = len(read_entries(session_id))
         record = {**entry, "time": now(), "written": None}
         path = folder / DECISIONS
@@ -88,8 +88,11 @@ def append_entry(session_id: str, entry: dict) -> int:
 
 
 def read_entries(session_id: str) -> list[dict]:
-    """Every entry that parses; a line cut short by a killed session is skipped, not fatal."""
-    path = session_dir(session_id) / DECISIONS
+    return entries_in(session_dir(session_id) / DECISIONS)
+
+
+def entries_in(path: Path) -> list[dict]:
+    """Every entry of a decision file that parses; a line cut short by a killed session is skipped, not fatal."""
     if not path.exists():
         return []
     entries = []
@@ -102,11 +105,14 @@ def read_entries(session_id: str) -> list[dict]:
 
 
 def mark_written(session_id: str, index: int, where: str) -> None:
-    with _locked(session_id) as folder:
+    with locked(session_id) as folder:
         entries = read_entries(session_id)
         entries[index]["written"] = where
-        text = "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries)
-        _write_atomically(folder / DECISIONS, text)
+        write_entries(folder, entries)
+
+
+def write_entries(folder: Path, entries: list[dict]) -> None:
+    write_atomically(folder / DECISIONS, "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries))
 
 
 def write_meta(session_id: str, **fields) -> None:
@@ -114,11 +120,14 @@ def write_meta(session_id: str, **fields) -> None:
     folder = session_dir(session_id)
     folder.mkdir(parents=True, exist_ok=True)
     meta = {**read_meta(session_id), **fields}
-    _write_atomically(folder / META, json.dumps(meta, ensure_ascii=False))
+    write_atomically(folder / META, json.dumps(meta, ensure_ascii=False))
 
 
 def read_meta(session_id: str) -> dict:
-    path = session_dir(session_id) / META
+    return meta_in(session_dir(session_id) / META)
+
+
+def meta_in(path: Path) -> dict:
     if not path.exists():
         return {}
     try:
@@ -181,10 +190,10 @@ def forget_sessions_without_log(exclude: str) -> int:
 
 
 def _session_ids() -> list[str]:
-    root = data_dir()
-    if root is None or not (root / "sessions").exists():
+    sessions = data_dir() / "sessions"
+    if not sessions.exists():
         return []
-    return [p.name for p in (root / "sessions").iterdir() if p.is_dir() and SESSION_ID.fullmatch(p.name)]
+    return [p.name for p in sessions.iterdir() if p.is_dir() and SESSION_ID.fullmatch(p.name)]
 
 
 def _unwritten(session_id: str) -> int:
@@ -244,7 +253,7 @@ def _resolved(path: str) -> str:
         return path
 
 
-def _write_atomically(path: Path, text: str) -> None:
+def write_atomically(path: Path, text: str) -> None:
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)
@@ -260,12 +269,12 @@ STREAM = "stream.json"
 def register_stream(session_id: str, stream_path: str, roles: dict[str, str]) -> None:
     folder = session_dir(session_id)
     folder.mkdir(parents=True, exist_ok=True)
-    _write_atomically(folder / STREAM, json.dumps({"path": stream_path, "roles": roles}, ensure_ascii=False))
+    write_atomically(folder / STREAM, json.dumps({"path": stream_path, "roles": roles}, ensure_ascii=False))
 
 
 def add_stream_role(session_id: str, agent_id: str, role: str) -> None:
     # Read, add and write under the session lock: two roles registered at once must not drop one another.
-    with _locked(session_id):
+    with locked(session_id):
         found = stream_for(session_id)
         if found is None:
             raise RuntimeError(f"no stream is registered for session {session_id}")

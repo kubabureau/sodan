@@ -12,7 +12,7 @@ The words this project uses, with one meaning each. A new domain word is added h
 
 The plugin `sodan` works inside Claude Code: the journal, the panel, the interview, setup, and the session files they read.
 
-**Session log**: the file in which Claude Code records one session (the user's messages, the answers, tool output), as JSONL under `~/.claude/projects/`; Claude Code itself calls it a transcript. The hooks read only its age, to end a session that was killed, and whether it still exists, to forget a session Claude Code deleted; it is never written to a base.
+**Session log**: the file in which Claude Code records one session (the user's messages, the answers, tool output), as JSONL under `~/.claude/projects/`; Claude Code itself calls it a transcript. The hooks read only its age, to end a session that was killed, and whether it still exists in any project folder, to forget a session Claude Code deleted; it is never written to a base.
 
 **System base**: Sodan's own kbdd base `sodan`, shipped in `plugin/base/`: the rules and types every user reads; connected read-only, so an update replaces it whole.
 
@@ -28,9 +28,11 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Decision threshold**: what makes a decision worth a note: it could later be reversed, and someone would then want to know why.
 
-**Decision file**: the file `decisions.jsonl` of one Claude Code session, under the plugin's data folder; the main session appends one entry (a decision, a journal lesson, an open question, or a note already written) at each "yes" of the user; wrap-up writes the accepted decisions as decision notes, journal lessons as edits to existing notes, and questions into the handover, and commits the notes already written.
+**Decision file**: the file `decisions.jsonl` of one Claude Code session, under `~/.sodan/sessions/<session-id>/`; the main session appends one entry (a decision, a journal lesson, an open question, or a note already written) at each "yes" of the user; wrap-up writes the accepted decisions as decision notes, journal lessons as edits to existing notes, and questions into the handover, and commits the notes already written.
 
-**Plugin data folder**: the folder Claude Code keeps for the plugin under `~/.claude/plugins/data/`, named `<plugin>-<marketplace>`; it holds each session's decision file and its panel registration. Claude Code gives its path (`CLAUDE_PLUGIN_DATA`) to hooks only, so the session start prints it (`Sodan data:`) and the main session passes it to the scripts as `--data`.
+**Plugin data folder**: the folder Claude Code keeps for the plugin under `~/.claude/plugins/data/`, named `<plugin>-<marketplace>`, and deletes with the plugin. The session files lived there up to 0.3.0; now it holds only a link to them.
+
+**Sodan's data folder**: `~/.sodan`, Sodan's own folder, which Claude Code does not manage. Its `sessions/` holds each session's decision file and its panel registration. The session start prints it (`Sodan data:`) and the main session passes it to the scripts as `--data`.
 
 **Journal lesson**: an entry of the decision file (`kind` "lesson") that changes an existing note instead of recording a new decision; wrap-up makes the edit on the same work branch as the decision notes.
 

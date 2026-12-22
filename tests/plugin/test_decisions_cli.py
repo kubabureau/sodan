@@ -17,7 +17,7 @@ def run(*args, stdin=None):
 
 
 @pytest.fixture
-def session(plugin_data):
+def session(sodan_data):
     """Session s1 as the session-start hook leaves it: its metadata is on disk."""
     state.write_meta("s1", cwd="/tmp", started_at=state.now())
     return "s1"

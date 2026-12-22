@@ -8,7 +8,7 @@ Sodan is a plugin for Claude Code. This document describes how the plugin is bui
 
 ## The plugin (`plugin/`)
 
-The plugin `sodan` lives inside Claude Code: rules for the main session, skills, the panel's role files, hooks, and the declaration of kbdd's MCP server. It holds no knowledge of the user: decisions become notes in the user's kbdd bases, and the plugin only keeps a session's working state under `${CLAUDE_PLUGIN_DATA}/sessions/<session-id>/`.
+The plugin `sodan` lives inside Claude Code: rules for the main session, skills, the panel's role files, hooks, and the declaration of kbdd's MCP server. It holds no knowledge of the user: decisions become notes in the user's kbdd bases, and the plugin only keeps a session's working state under `~/.sodan/sessions/<session-id>/`.
 
 ```
 plugin/
@@ -20,6 +20,7 @@ plugin/
                                that make it in another language (headings, type labels, README)
   ruff.toml                    keeps the plugin's code on Python 3.9 syntax, under the project's 3.14
   hooks/                       SessionStart · SessionEnd · SubagentStop; sodan_state.py, the state they share;
+                               move_sessions.py, brings the session files of 0.3.0 and earlier to ~/.sodan;
                                recent_decisions.py, the session start's list
   scripts/                     decisions.py (the session's decision file) · stream.py (a panel's stream) ·
                                journal.py (the journal's list) · kbdd_client.py, an MCP client to kbdd ·
@@ -60,9 +61,13 @@ No hook calls a model or the network, and every hook exits 0 on any error, so a 
 
 **Wrap-up writes a base in one of two modes**. A base with a git remote gets its notes through a pull request from a `journal/` branch, made in a temporary worktree from the remote's default branch. A base with no remote, such as a new user's starter base, gets them in one commit on its default branch, in its own tree, with only the written files staged, so the user's other uncommitted work stays out; the user's "yes" in the wrap-up is the review. A handover issue is the user's own rule, not Sodan's: wrap-up makes one only when the user's rules ask for it, and otherwise the summary in the terminal is the handover.
 
-The main session appends to its decision file while a wrap-up may be marking it, so both take a lock (`decisions.lock`, `fcntl.flock`). "The same folder", for offering an earlier session's wrap-up, means the same git project: the nearest folder above the session's `cwd` that holds `.git`, so a session started in a subfolder still counts. A session id that is not a plain name is refused, so no command can write outside the plugin's data folder.
+The main session appends to its decision file while a wrap-up may be marking it, so both take a lock (`decisions.lock`, `fcntl.flock`). "The same folder", for offering an earlier session's wrap-up, means the same git project: the nearest folder above the session's `cwd` that holds `.git`, so a session started in a subfolder still counts. A session id that is not a plain name is refused, so no command can write outside the data folder.
 
-Claude Code sets `CLAUDE_PLUGIN_DATA` for hooks only; the agent's Bash does not get it. So the SessionStart hook prints the folder (`Sodan data: <folder>`), and every command the main session runs that reads or writes it (`decisions.py`, `stream.py register` and `add-role`) passes it back as `--data`. The scripts do not guess the folder: Claude Code names it `<plugin>-<marketplace>`, so it changes when the plugin is installed from another marketplace. A test checks that every such command in the plugin's markdown carries `--data`.
+**The session files live in `~/.sodan/sessions/`**, not in the folder Claude Code keeps for the plugin (`CLAUDE_PLUGIN_DATA`): Claude Code deletes that folder when the plugin or its marketplace is removed, and with it every decision not yet written. `~/.sodan` is Sodan's own folder already, for its runtime and its base; the cost is that Sodan cleans it itself. The SessionStart hook prints the folder (`Sodan data: <folder>`), and every command the main session runs that reads or writes it (`decisions.py`, `stream.py register` and `add-role`) passes it back as `--data`, so the hooks and the scripts always use the same files. A test checks that every such command in the plugin's markdown carries `--data`.
+
+Up to 0.3.0 the files were in the plugin's data folder. The first session start after the update moves them (`hooks/move_sessions.py`), under a lock and before anything reads them, and leaves a link in the old place. A session that began before the update still has the old path in its context and runs the old scripts and hooks; through the link it works on the same files, and so does a return to 0.3.0. Removing the plugin removes the link, not the files. When both places hold sessions, the folders move one by one, and two folders of one session are merged: every entry of both, a written mark over none. A move that fails is said in one line, the session goes on, and the next start tries again. Only the data folder of the running plugin is moved; the hook does not guess the folders of other marketplaces.
+
+**A session is forgotten only when nothing can be lost.** Claude Code makes a session's log at the first message, moves it to another project folder when the session enters a git worktree (the hooks get the new `transcript_path` from then on, but no session start follows, so the recorded path is old), and deletes it after some weeks. So the cleanup at a session start looks for the log at the recorded path and under the same name in the other project folders. It removes a session's folder only when there is no log, no unwritten entry, and the session ended or began more than 30 days ago. A session that was killed and has no log any more counts as ended, so its unwritten decisions are still offered for a wrap-up.
 
 ## Outside the plugin
 

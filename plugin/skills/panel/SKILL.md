@@ -7,7 +7,7 @@ description: Use when the user asks for a panel (konsilium) on a text, plan, des
 
 A panel is several roles reviewing one text or question, each from its own source with its own mandate, and a judge who sorts their findings by what they stand on. The user decides each finding. You, the main session, are the conductor. The role files are `sodan:panel-facts`, `-record`, `-opponent`, `-reader`, `-consistency` and `-judge`.
 
-`<plugin>`, `<data>` and `<id>` are the plugin folder, the data folder and the session id that the session start printed. `register` and `add-role` pass `--data`, because the agent's Bash does not get `CLAUDE_PLUGIN_DATA`. The stream command is `"<plugin>/scripts/stream.py"`.
+`<plugin>`, `<data>` and `<id>` are the plugin folder, the data folder and the session id that the session start printed. `register` and `add-role` pass `--data`, so they use the same files as the hooks. The stream command is `"<plugin>/scripts/stream.py"`.
 
 ## 1. Is this a case for a panel
 

@@ -231,7 +231,7 @@ def test_render_says_when_the_folder_is_in_no_base():
 # --- the hook ------------------------------------------------------------------------------------------------------------
 
 
-def run_start(cwd: Path, plugin_data: Path, tmp_path: Path) -> subprocess.CompletedProcess:
+def run_start(cwd: Path, sodan_data: Path, tmp_path: Path) -> subprocess.CompletedProcess:
     data = {
         "session_id": "NOW",
         "cwd": str(cwd),
@@ -245,8 +245,8 @@ def run_start(cwd: Path, plugin_data: Path, tmp_path: Path) -> subprocess.Comple
     )
 
 
-def test_hook_lists_the_recent_decisions_after_the_rules(world, plugin_data, tmp_path):
-    out = run_start(world["project"], plugin_data, tmp_path)
+def test_hook_lists_the_recent_decisions_after_the_rules(world, sodan_data, tmp_path):
+    out = run_start(world["project"], sodan_data, tmp_path)
     lines = out.stdout.splitlines()
     assert out.returncode == 0
     assert lines[0] == "Sodan session: NOW"
@@ -255,9 +255,9 @@ def test_hook_lists_the_recent_decisions_after_the_rules(world, plugin_data, tmp
     assert "A client's decision" not in out.stdout
 
 
-def test_hook_says_the_bases_are_out_of_reach_without_kbdd(plugin_data, tmp_path, monkeypatch):
+def test_hook_says_the_bases_are_out_of_reach_without_kbdd(sodan_data, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    out = run_start(tmp_path, plugin_data, tmp_path)
+    out = run_start(tmp_path, sodan_data, tmp_path)
     lines = out.stdout.splitlines()
     assert out.returncode == 0
     assert lines[0] == "Sodan session: NOW"
