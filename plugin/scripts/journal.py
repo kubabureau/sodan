@@ -30,7 +30,9 @@ from decision_notes import Decision, decisions_in, declares_decisions, newest_fi
 from kbdd_client import KbddClient, KbddToolError, KbddUnavailable  # noqa: E402
 
 Runner = Callable[..., subprocess.CompletedProcess]  # subprocess.run, or a fake in the tests
-KBDD_TIMEOUT = 30.0  # the whole conversation; 35 calls take 0.5 to 1.2 s
+# The whole conversation: `bases` once, `vocabulary` once per base, and `notes` once per base that declares a decision type. The
+# time grows with the number of bases; a call takes tens of milliseconds, so the limit is far above an ordinary run.
+KBDD_TIMEOUT = 30.0
 GH_TIMEOUT = 20.0
 
 
