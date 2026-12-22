@@ -18,13 +18,15 @@ This skill sets Sodan up for a user who may not be a programmer. A script does t
 
 Below, `<plugin>` is Sodan's plugin folder. When the session start printed a line `Sodan plugin: <folder>`, that folder is it. On a first install the session start has not run yet, because the plugin was installed in this session: then the plugin folder is two levels up from this skill's own folder (the folder of this `SKILL.md` is `<plugin>/skills/setup`).
 
-The script runs by itself, with the `python3` of the Mac:
+Setup runs on macOS and Linux. On Windows, say that Sodan does not support Windows yet, and change nothing.
+
+The script runs by itself, with the `python3` of the computer:
 
 ```bash
 "<plugin>/scripts/setup.py" plan --json
 ```
 
-If the Mac answers that `python3` or the developer tools are missing, it also shows a window that offers to install the Command Line Tools. Tell the user to click "Install", wait until it ends (a few minutes), and say when it is done; then start again from step 1.
+If the answer is that `python3` is missing, the script cannot start, so the user installs `python3` first. On a Mac, the answer names the developer tools, and the system shows a window that offers to install the Command Line Tools: tell the user to click "Install", wait until it ends (a few minutes), and say when it is done. On Linux, tell the user to install `python3` with the system's package manager (on Debian or Ubuntu: `sudo apt install python3`). Then start again from step 1.
 
 ## 1. Look
 
@@ -37,13 +39,15 @@ Run `"<plugin>/scripts/setup.py" plan --json`. The answer is a list of changes, 
 
 Tell the user, in plain words, what setup would do: one short line per change, in the plan's order. Retell each `summary` in the user's language. Show the `details` of a change when they warn about something: a file in Sodan's base that differs (an edit made there is lost), what a kbdd update changes for the user's bases (an item marked **red** means a base needs a change, and the item says which), a base or a folder that stops a step. Other details on request.
 
+A change that asks the user to install a program (git, `python3`, or Node on a computer for which Sodan has no Node to download) is the user's work, not yours and not the script's: its details give the steps. Guide the user through them in plain words, one step at a time, with the exact command for the user's system when you know it; the user runs them. When the user says it is done, run the plan again: the script checks the result itself, and the change is gone when the program is there.
+
 A change that says it cannot be done (for example a base named `sodan` already connected from another folder, or Sodan's lines in `~/.claude/CLAUDE.md` that are broken) needs the user first: explain what its details ask, in plain words, and wait. Running `apply` before it is fixed stops at that step.
 
 ## 3. Ask only what the plan needs
 
 Ask questions only when the plan has a change with `step` `starter-base`: setup is about to make the user's own base, where Sodan keeps the user's profile and decisions. Then ask, one at a time:
 
-1. **The folder.** Default: `~/Documents/Sodan/me`. It must be a new or empty folder.
+1. **The folder.** Default: the folder that the plan's `starter-base` change names: `~/Documents/Sodan/me`, or `~/Sodan/me` on a computer with no `Documents` folder. It must be a new or empty folder.
 2. **The name** Sodan calls the base by. Default: `me`. Lowercase Latin letters, digits and dashes, starting with a letter.
 3. **The language of the notes.** Default: the language the user writes to you in. Notes are kept in the language the user approves them in. Pass it as a language code (`en`, `ru`, `de`, `pt-BR`).
 

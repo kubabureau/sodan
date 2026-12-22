@@ -43,6 +43,27 @@ def test_the_plugin_folder_is_found_on_a_first_install():
     assert "two levels up from this skill's own folder" in where
 
 
+def test_the_skill_names_no_one_system_as_the_users_computer():
+    """Setup runs on macOS and Linux: "the Mac" for the user's computer would send a Linux user to Apple's dialog."""
+    assert "the Mac" not in SKILL
+    start = section("Where the plugin is")
+    assert "with the `python3` of the computer" in start
+    assert "On a Mac" in start and "Command Line Tools" in start
+    assert "On Linux" in start and "the system's package manager" in start
+    assert "On Windows" in start and "does not support Windows yet" in start
+
+
+def test_a_program_the_user_must_install_is_guided_and_then_checked_by_the_script():
+    """Where setup cannot install a program itself, the user does it with the model's guidance, and the script checks the result."""
+    show = section("2. Show the plan")
+    assert "asks the user to install a program" in show
+    for program in ("git", "`python3`", "Node"):
+        assert program in show, program
+    assert "the user runs them" in show
+    assert "run the plan again: the script checks the result itself" in show
+    assert "do not install programs" in section("How to talk")  # guiding is not installing
+
+
 def test_the_plan_is_read_as_json_first():
     assert '"<plugin>/scripts/setup.py" plan --json' in section("1. Look")
 
@@ -56,7 +77,9 @@ def test_questions_are_asked_only_for_the_starter_base_and_one_at_a_time():
 
 def test_the_answers_have_the_plans_defaults():
     ask = section("3. Ask only what the plan needs")
-    assert "Default: `~/Documents/Sodan/me`" in ask
+    # The script chooses the folder's default by what the home holds, so the skill reads it from the plan and does not guess it.
+    assert "Default: the folder that the plan's `starter-base` change names" in ask
+    assert "`~/Documents/Sodan/me`" in ask and "`~/Sodan/me`" in ask
     assert "Default: `me`" in ask
     assert "Default: the language the user writes to you in" in ask
 
