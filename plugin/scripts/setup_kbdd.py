@@ -103,6 +103,28 @@ def fetch_changelog(machine: Machine, version: str) -> str | None:
             return None
 
 
+def no_npm(node: str) -> str:
+    return (
+        f"The Node at {node} has no npm beside it, and kbdd is installed with npm. "
+        "Install npm with the system's package manager, then run setup again."
+    )
+
+
+def npm_is_missing(machine: Machine, node: str) -> bool:
+    """Whether the Node has no npm beside it, asked as apply would learn it: by running npm, through the machine.
+
+    A system Node may come without npm: the `nodejs` package of Arch and of Alpine brings none, and npm is its own package. Only a
+    file that is not there counts; an npm that is there and fails is apply's to show, with npm's own words.
+    """
+    try:
+        machine.run([str(Path(node).parent / "npm"), "--version"], timeout=30)
+    except FileNotFoundError:
+        return True
+    except (OSError, subprocess.TimeoutExpired):
+        return False  # there, and it did not run
+    return False
+
+
 class Kbdd:
     """kbdd at `version` or newer; a newer kbdd is the user's own choice and stays."""
 
@@ -119,6 +141,13 @@ class Kbdd:
             ctx.kbdd_outdated = version_key(installed) < version_key(self.version)
             if not ctx.kbdd_outdated:
                 return None
+        work = f"update kbdd {installed} to {self.version}" if installed else f"install kbdd {self.version}"
+        # With no fit Node yet, the Node step comes first: Sodan's own Node brings npm, and a Node the user installs meets this check
+        # on the next plan.
+        node = fit_node(ctx.machine)
+        if node is not None and npm_is_missing(ctx.machine, node):
+            # Said in the plan, before the user's "yes": apply would stop here, with the steps before it already done.
+            return Change(self.name, f"Install npm, which setup needs to {work}", [no_npm(node)])
         where = f"npm installs it into {PREFIX_SHOWN}, Sodan's own folder; nothing outside ~/.sodan changes."
         if not installed:
             return Change(self.name, f"Install kbdd {self.version}", [where])
@@ -149,11 +178,7 @@ class Kbdd:
         try:
             answer = ctx.machine.run([str(npm), "i", "-g", "--prefix", str(prefix), f"{KBDD_PACKAGE}@{self.version}"], env=env, timeout=600)
         except FileNotFoundError as e:
-            # A system Node may come without npm: the `nodejs` package of Arch and of Alpine brings none, and npm is its own package.
-            raise StepFailed(
-                f"The Node at {node} has no npm beside it, and kbdd is installed with npm. "
-                "Install npm with the system's package manager, then run setup again."
-            ) from e
+            raise StepFailed(no_npm(node)) from e  # the plan says it too; here npm went missing after the plan, or apply ran alone
         except (OSError, subprocess.TimeoutExpired) as e:
             raise StepFailed(f"npm could not install kbdd {self.version} ({e}). Run setup again.") from e
         if answer.returncode != 0:

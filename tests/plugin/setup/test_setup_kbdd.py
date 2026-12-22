@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -273,16 +274,86 @@ def test_apply_with_a_fit_system_node_still_installs_into_sodans_prefix(tmp_path
     assert ctx.kbdd == [str(sodan_prefix(machine) / "bin" / "kbdd")]
 
 
-def test_a_system_node_without_npm_says_to_install_npm(tmp_path):
-    # The `nodejs` package of Arch and of Alpine brings no npm: npm is a package of its own there.
+def node_without_npm(tmp_path: Path) -> FakeMachine:
+    """A fit system Node with no npm beside it: the fake machine has no /usr/bin/npm to run."""
     machine = FakeMachine(tmp_path, system=("Linux", "x86_64"))
     machine.programs["node"] = "/usr/bin/node"
     machine.on(["/usr/bin/node", "--version"], done(stdout="v24.11.0\n"))
+    return machine
+
+
+NO_NPM = (
+    "The Node at /usr/bin/node has no npm beside it, and kbdd is installed with npm. "
+    "Install npm with the system's package manager, then run setup again."
+)
+
+
+def test_a_system_node_without_npm_says_to_install_npm(tmp_path):
+    # The `nodejs` package of Arch and of Alpine brings no npm: npm is a package of its own there.
     with pytest.raises(StepFailed) as failure:
-        Kbdd(PIN).apply(context(machine))  # the fake machine has no /usr/bin/npm to run
-    said = str(failure.value)
-    assert "The Node at /usr/bin/node has no npm beside it" in said
-    assert "Install npm with the system's package manager" in said and said.endswith("then run setup again.")
+        Kbdd(PIN).apply(context(node_without_npm(tmp_path)))
+    assert str(failure.value) == NO_NPM
+
+
+def test_the_plan_names_a_missing_npm_before_the_users_yes(tmp_path):
+    # The computer of the test above, at plan time: the user learns of npm from the plan, not from an apply that stops half-way.
+    change = Kbdd(PIN).check(context(node_without_npm(tmp_path)))
+    assert change is not None and change.summary == "Install npm, which setup needs to install kbdd 0.5.0"
+    assert change.details == [NO_NPM]
+
+
+def test_the_plan_of_an_update_names_a_missing_npm_and_reads_no_changelog(tmp_path):
+    machine = node_without_npm(tmp_path)
+    machine.programs["kbdd"] = str(kbdd_package(tmp_path / "usr", "0.4.0"))
+    machine.files[REGISTRY] = package_tarball(CHANGELOG)
+    ctx = context(machine)
+    change = Kbdd(PIN).check(ctx)
+    assert change is not None and change.summary == "Install npm, which setup needs to update kbdd 0.4.0 to 0.5.0"
+    assert change.details == [NO_NPM]
+    assert machine.downloads == []  # the update's changes for the bases come with the plan that can be applied
+    assert (ctx.kbdd, ctx.kbdd_outdated) == ([machine.programs["kbdd"]], True)  # later steps still read the bases with the older kbdd
+
+
+def test_the_plan_with_npm_beside_the_node_is_the_install(tmp_path):
+    machine = node_without_npm(tmp_path)
+    machine.on(["/usr/bin/npm", "--version"], done(stdout="11.6.2\n"))
+    change = Kbdd(PIN).check(context(machine))
+    assert change is not None and change.summary == "Install kbdd 0.5.0"
+    assert not any("no npm" in line for line in change.details)
+
+
+def test_an_npm_that_is_there_and_fails_is_not_called_missing(tmp_path):
+    # Only a file that is not there is "no npm"; what a broken npm says is apply's to show, with npm's own last line.
+    machine = node_without_npm(tmp_path)
+    machine.on(["/usr/bin/npm", "--version"], done(returncode=1, stderr="npm error\n"))
+    change = Kbdd(PIN).check(context(machine))
+    assert change is not None and change.summary == "Install kbdd 0.5.0"
+
+
+@pytest.mark.parametrize("failure", [PermissionError("npm"), subprocess.TimeoutExpired("npm", 30)])
+def test_an_npm_that_does_not_run_is_not_called_missing(tmp_path, failure):
+    def fails(args, env):
+        raise failure
+
+    machine = node_without_npm(tmp_path)
+    machine.on(["/usr/bin/npm", "--version"], fails)
+    change = Kbdd(PIN).check(context(machine))
+    assert change is not None and change.summary == "Install kbdd 0.5.0"
+
+
+def test_without_a_fit_node_the_plan_asks_for_no_npm(tmp_path):
+    # The Node step comes first: Sodan's own Node brings npm, and a Node the user installs is checked by the next plan.
+    machine = FakeMachine(tmp_path)
+    change = Kbdd(PIN).check(context(machine))
+    assert change is not None and change.summary == "Install kbdd 0.5.0"
+    assert machine.runs == []
+
+
+def test_a_kbdd_at_the_pin_asks_for_no_npm(tmp_path):
+    machine = node_without_npm(tmp_path)
+    machine.programs["kbdd"] = str(kbdd_package(tmp_path / "usr", PIN))
+    assert Kbdd(PIN).check(context(machine)) is None
+    assert not any("npm" in args[0] for args, _ in machine.runs)
 
 
 def test_update_of_an_older_kbdd_on_path_installs_sodans_own_and_uses_it(tmp_path):

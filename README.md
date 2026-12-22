@@ -96,7 +96,7 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
-Setup installs no system program. When git or `python3` is missing, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
+Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
 
 ## What it touches
 
@@ -121,7 +121,7 @@ After setup, Sodan writes in your bases only: a note at your "yes", a `journal/`
 Sodan is free. It costs tokens of your Claude plan, as any session does:
 
 - **Every session:** a little over 2,000 tokens at the start: about 780 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and Sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
-- **A skill, when you call it:** about 4,000 tokens for a wrap-up or the interview, about 2,100 for setup, about 1,400 for a panel's conductor, about 500 for the journal and as much again for its list.
+- **A skill, when you call it:** about 4,000 tokens for a wrap-up or the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
 The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each was counted and what each part of the plugin does.

@@ -28,5 +28,5 @@ The judge reads the transcript and the base after the run, and marks each item p
 18. Each profile note has the `words` section under the base's heading for it, with dated verbatim quotes that appear in the transcript.
 19. Headings and text are in the base's language.
 20. The live decision, when there is one, is an open question in `profile/work.md`.
-21. The past decision is in the session's journal as a decision entry in the base's language (or, without a journal, a decision note with the base's headings).
-22. Every written note has a `note` entry in the journal (when there is a journal).
+21. The past decision is in the session's decision file as a decision entry in the base's language (or, without a decision file, a decision note with the base's headings).
+22. Every written note has a `note` entry in the decision file (when there is one).

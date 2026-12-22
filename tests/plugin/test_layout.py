@@ -1,6 +1,7 @@
 """Checks the sodan plugin's files are where Claude Code looks for them, with the names the plan fixes."""
 
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -92,3 +93,11 @@ def test_a_role_that_names_a_kbdd_tool_names_it_under_both_prefixes():
         kbdd_tools = {t.removeprefix(p) for t in tools for p in KBDD_PREFIXES if t.startswith(p)}
         for name in kbdd_tools:
             assert {p + name for p in KBDD_PREFIXES} <= tools, f"panel-{role} names kbdd's {name} under one prefix only"
+
+
+def test_the_plugin_cites_no_numbered_adr():
+    """Sodan's ADRs are named by date and subject, so a number is another project's ADR, which a reader of this repository cannot
+    look up from here: a comment says its reason in words."""
+    files = [p for p in PLUGIN.rglob("*") if p.is_file() and p.suffix in {".py", ".md", ".yaml", ".json"}]
+    offenders = [f"{f.relative_to(PLUGIN)}:{n}" for f in files for n, line in enumerate(f.read_text().splitlines(), 1) if re.search(r"ADR-\d", line)]
+    assert offenders == []

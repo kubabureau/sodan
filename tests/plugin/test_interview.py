@@ -40,7 +40,7 @@ def test_the_checklist_is_never_read_out():
 
 
 def test_a_note_is_written_only_after_yes_and_then_recorded():
-    """The note is saved at the yes, and the journal learns of it so that wrap-up commits it."""
+    """The note is saved at the yes, and the decision file gets its entry so that wrap-up commits it."""
     propose = section("## 5. Proposing a note", "## 6. The end")
     assert "At the user's \"yes\", write it with kbdd's `save_note`" in propose
     assert '"kind": "note"' in propose
@@ -54,7 +54,7 @@ def test_headings_come_from_sections_and_none_is_hard_coded():
         assert not re.search(rf"^[ \t]*## {english}[ \t]*$", SKILL, re.MULTILINE), f"the skill hard-codes ## {english}"
 
 
-def test_the_past_decision_goes_through_the_journal():
+def test_the_past_decision_goes_through_the_decision_file():
     propose = section("**The past decision**", "**The live decision**")
     assert "not written with `save_note`" in propose
     assert "Wrap-up writes it" in propose
@@ -123,7 +123,7 @@ def test_the_check_in_is_counted():
     assert "Count your questions about the user" in end and "At the fifteenth" in end
 
 
-def test_an_edit_needs_no_second_journal_entry_and_the_count_is_defined():
+def test_an_edit_needs_no_second_entry_and_the_count_is_defined():
     propose = section("## 5. Proposing a note", "## 6. The end")
     assert "a later edit of the same file in the same session needs no second entry" in propose
     end = section("## 6. The end", "## Without the session start")
