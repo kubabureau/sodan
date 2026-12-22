@@ -96,7 +96,7 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
-Setup installs no system program. When git or `python3` is missing, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
+Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
 
 ## What it touches
 
