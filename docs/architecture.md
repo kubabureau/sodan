@@ -4,7 +4,7 @@ type: architecture
 
 # Architecture
 
-Sodan is a plugin for Claude Code. This document describes how the plugin is built.
+Sodan is a plugin for Claude Code. This document describes how the plugin is built, and what else the repository holds.
 
 ## The plugin (`plugin/`)
 
@@ -63,6 +63,12 @@ No hook calls a model or the network, and every hook exits 0 on any error, so a 
 The main session appends to its decision file while a wrap-up may be marking it, so both take a lock (`decisions.lock`, `fcntl.flock`). "The same folder", for offering an earlier session's wrap-up, means the same git project: the nearest folder above the session's `cwd` that holds `.git`, so a session started in a subfolder still counts. A session id that is not a plain name is refused, so no command can write outside the plugin's data folder.
 
 Claude Code sets `CLAUDE_PLUGIN_DATA` for hooks only; the agent's Bash does not get it. So the SessionStart hook prints the folder (`Sodan data: <folder>`), and every command the main session runs that reads or writes it (`decisions.py`, `stream.py register` and `add-role`) passes it back as `--data`. The scripts do not guess the folder: Claude Code names it `<plugin>-<marketplace>`, so it changes when the plugin is installed from another marketplace. A test checks that every such command in the plugin's markdown carries `--data`.
+
+## Outside the plugin
+
+**`evals/` holds the runs that test what a skill does**, where `tests/` can only read what a skill says: a skill is followed by a model, so its behaviour shows only when it runs. `evals/interview/` is the interview's persona run: one invented user, a card in `cards/`, is played through a whole interview, and a judge agent marks the transcript and the base against `checklist.md`. `prepare.py` makes the run's folder: a fresh starter base, a kbdd registry of its own (`KBDD_HOME`), and a plugin data folder with a new session, so a run never touches the machine's registry or the plugin's real data. `kbdd_call.py` is one kbdd MCP call against that registry, used in place of the session's kbdd tools, and it refuses to run without `KBDD_HOME`. `persona.py` gives the user's next message from a separate headless Claude that knows only the card and the transcript, so the persona never sees the skill's rules. A run calls a model, so no test and no CI job starts one: a contributor starts it after a change to the skill, and a failed item is fixed in the skill. A run writes into `evals/interview/runs/`, which git ignores. The scripts import the plugin's modules (`starter_base`, `sodan_state`, `kbdd_client`); nothing in `plugin/` imports from `evals/`.
+
+**The repository is itself a kbdd base, `sodan-development`**, declared in `.kbdd/data/base.yaml`: what the project knows about its own code, for the people and agents who change it. Its notes are `README.md`, `CONTEXT.md` (the glossary) and the files under `docs/`: this document, and the ADRs in `docs/adr/`, whose form `CONTRIBUTING.md` gives. An ADR is a note of type `adr`, so the journal lists the project's architecture decisions with the decisions of every other base. It is a third base beside the two the plugin carries, and it has its own name so that it and the system base `sodan` can be connected on one machine. kbdd's built pages under `.kbdd/` are not committed (`.kbdd/.gitignore`). No test checks this base: after a change to one of its notes, run `kbdd check` in the repository's root.
 
 ## Dependencies
 
