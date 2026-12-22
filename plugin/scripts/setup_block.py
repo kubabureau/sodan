@@ -90,7 +90,7 @@ def write_in_place(path: Path, text: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, fresh = tempfile.mkstemp(dir=target.parent, prefix=".CLAUDE.md.")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8") as out:  # on macOS text mode writes "\r\n" and "\n" as they are
+        with os.fdopen(handle, "w", encoding="utf-8") as out:  # on macOS and Linux text mode writes "\r\n" and "\n" as they are
             out.write(text)
         if target.exists():
             shutil.copymode(target, fresh)

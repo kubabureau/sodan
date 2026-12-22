@@ -291,7 +291,7 @@ class StarterBase:
         try:
             return ctx.machine.run(["git", "-C", str(folder), *args], timeout=60)
         except (OSError, subprocess.TimeoutExpired) as e:
-            raise StepFailed(f"git did not run ({e}). Install the Command Line Tools, then run setup again.") from e
+            raise StepFailed(f"git did not run ({e}); setup's first step says how to install it.") from e
 
     def git(self, ctx: Context, folder: Path, *args: str) -> None:
         answer = self.run_git(ctx, folder, *args)

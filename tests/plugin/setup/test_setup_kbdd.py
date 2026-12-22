@@ -273,6 +273,18 @@ def test_apply_with_a_fit_system_node_still_installs_into_sodans_prefix(tmp_path
     assert ctx.kbdd == [str(sodan_prefix(machine) / "bin" / "kbdd")]
 
 
+def test_a_system_node_without_npm_says_to_install_npm(tmp_path):
+    # The `nodejs` package of Arch and of Alpine brings no npm: npm is a package of its own there.
+    machine = FakeMachine(tmp_path, system=("Linux", "x86_64"))
+    machine.programs["node"] = "/usr/bin/node"
+    machine.on(["/usr/bin/node", "--version"], done(stdout="v24.11.0\n"))
+    with pytest.raises(StepFailed) as failure:
+        Kbdd(PIN).apply(context(machine))  # the fake machine has no /usr/bin/npm to run
+    said = str(failure.value)
+    assert "The Node at /usr/bin/node has no npm beside it" in said
+    assert "Install npm with the system's package manager" in said and said.endswith("then run setup again.")
+
+
 def test_update_of_an_older_kbdd_on_path_installs_sodans_own_and_uses_it(tmp_path):
     machine = machine_with_kbdd(tmp_path, "0.4.0")
     bin_dir = sodan_node(machine)

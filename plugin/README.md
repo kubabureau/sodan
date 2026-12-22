@@ -17,7 +17,7 @@ To work on the plugin from a local clone, start Claude Code with `claude --plugi
 
 ## Set up on a new machine
 
-After the plugin is installed, run `/sodan:setup` in Claude Code. The skill shows what setup would change (git and a Node fit for kbdd, kbdd at its pinned version, Sodan's base in `~/.sodan/base` connected read-only, the user's own base in `~/Documents/Sodan/me` by default, Sodan's lines in `~/.claude/CLAUDE.md`), asks only where and in which language to make the user's base, and changes the machine at the user's "yes". It can run any number of times; after a plugin update it shows what the update changes. Then restart Claude Code and run `/sodan:interview`. The script alone: `scripts/setup.py plan` and `scripts/setup.py apply`.
+After the plugin is installed, run `/sodan:setup` in Claude Code. Setup runs on macOS and Linux; Windows is not supported. The skill shows what setup would change (git and `python3`, which the user installs when they are missing, a Node fit for kbdd, kbdd at its pinned version, Sodan's base in `~/.sodan/base` connected read-only, the user's own base, by default in `~/Documents/Sodan/me`, or in `~/Sodan/me` when the home has no `Documents` folder, Sodan's lines in `~/.claude/CLAUDE.md`), asks only where and in which language to make the user's base, and changes the machine at the user's "yes". It can run any number of times; after a plugin update it shows what the update changes. Then restart Claude Code and run `/sodan:interview`. The script alone: `scripts/setup.py plan` and `scripts/setup.py apply`.
 
 ## How the rules reach the main session
 
@@ -37,7 +37,7 @@ The journal skill reads the bases the same way, through `scripts/journal.py`, ov
 | `starter/` | The template of a new user's first base, `me`: the types `about`, `decision` and `index`, with `sodan` as a neighbour; setup makes the user's base from it in the user's language (`scripts/starter_base.py`, the words in `starter/languages/`) |
 | `.mcp.json` | Declares kbdd's MCP server (`kbdd mcp`); Claude Code names its tools `mcp__plugin_sodan_kbdd__*` |
 | `hooks/` | `SessionStart`, `SessionEnd`, `SubagentStop`; `sodan_state.py`, the state they share; `recent_decisions.py`, the session start's list |
-| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what Sodan needs on a Mac, shown as a plan and applied at the user's "yes") |
+| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what Sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
 | `skills/` | `setup`, `wrap-up`, `journal`, `panel`, `interview` (the first-day interview that fills the profile of a user's base) |
 | `agents/` | the panel's role files |
 

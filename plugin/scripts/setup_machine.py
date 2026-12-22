@@ -45,5 +45,5 @@ class Machine:
         return KbddClient(command=tuple(command), timeout=timeout, env=env)
 
     def platform(self) -> tuple[str, str]:
-        """The system and the processor, as Python names them: ("Darwin", "arm64") or ("Darwin", "x86_64")."""
+        """The system and the processor, as Python names them: ("Darwin", "arm64"), ("Linux", "x86_64"), ("Linux", "aarch64")."""
         return platform.system(), platform.machine()

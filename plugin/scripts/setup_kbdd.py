@@ -148,6 +148,12 @@ class Kbdd:
         }
         try:
             answer = ctx.machine.run([str(npm), "i", "-g", "--prefix", str(prefix), f"{KBDD_PACKAGE}@{self.version}"], env=env, timeout=600)
+        except FileNotFoundError as e:
+            # A system Node may come without npm: the `nodejs` package of Arch and of Alpine brings none, and npm is its own package.
+            raise StepFailed(
+                f"The Node at {node} has no npm beside it, and kbdd is installed with npm. "
+                "Install npm with the system's package manager, then run setup again."
+            ) from e
         except (OSError, subprocess.TimeoutExpired) as e:
             raise StepFailed(f"npm could not install kbdd {self.version} ({e}). Run setup again.") from e
         if answer.returncode != 0:
