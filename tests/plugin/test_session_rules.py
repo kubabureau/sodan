@@ -19,7 +19,9 @@ def decision(title="t"):
 def test_resumed_session_is_live_again(plugin_data, tmp_path):
     state.append_entry("R", decision())
     state.write_meta("R", cwd=str(tmp_path), started_at="t0", ended_at="t1")
-    data = {"session_id": "R", "cwd": str(tmp_path), "transcript_path": str(tmp_path / "r.jsonl"), "source": "resume"}
+    log = tmp_path / "r.jsonl"
+    log.write_text("{}")  # Claude Code resumes a session from its log
+    data = {"session_id": "R", "cwd": str(tmp_path), "transcript_path": str(log), "source": "resume"}
     subprocess.run([sys.executable, str(PLUGIN / "hooks" / "session_start.py")], input=json.dumps(data), capture_output=True, text=True)
     assert not state.read_meta("R").get("ended_at")
     assert state.pending_sessions(str(tmp_path), exclude="OTHER") == ([], 0)

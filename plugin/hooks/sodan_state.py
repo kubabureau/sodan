@@ -27,6 +27,7 @@ LOCK = "decisions.lock"
 SESSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 MAX_OFFERS = 3
 QUIET_MINUTES = 30
+FORGET_DAYS = 30  # as long as Claude Code keeps a session log by default
 
 
 def data_dir() -> Path | None:
@@ -137,8 +138,8 @@ def pending_sessions(cwd: str, exclude: str) -> tuple[list[SessionSummary], int]
     """Ended sessions with unwritten entries: those of this folder (oldest first, at most three), and a count of the rest.
 
     A session of another folder is only counted, so one project's work never surfaces inside another.
-    A session without `ended_at` is live, unless its session log has been quiet for QUIET_MINUTES: a session killed
-    with SIGKILL never runs its end hook, and would otherwise never be offered.
+    A session killed with SIGKILL never runs its end hook, so a session without `ended_at` counts as ended too when its
+    session log has been quiet for QUIET_MINUTES or is gone: an entry is made after a message, so its log did exist.
     """
     here = _project_of(cwd)
     same, others = [], 0
@@ -146,9 +147,9 @@ def pending_sessions(cwd: str, exclude: str) -> tuple[list[SessionSummary], int]
         if session_id == exclude:
             continue
         meta = read_meta(session_id)
-        if not meta.get("ended_at") and not _log_is_quiet(meta.get("transcript_path")):
+        if not meta.get("ended_at") and not _log_is_quiet_or_gone(meta.get("transcript_path")):
             continue
-        unwritten = sum(1 for e in read_entries(session_id) if e.get("written") is None)
+        unwritten = _unwritten(session_id)
         if unwritten == 0:
             continue
         if _project_of(meta.get("cwd", "")) == here:
@@ -160,13 +161,20 @@ def pending_sessions(cwd: str, exclude: str) -> tuple[list[SessionSummary], int]
 
 
 def forget_sessions_without_log(exclude: str) -> int:
-    """Remove the folders of sessions whose session log Claude Code has deleted; return how many."""
+    """Remove the folders of sessions that are over and whose session log Claude Code has deleted; return how many.
+
+    A folder with an unwritten entry always stays: it is the only record of that decision. A session that never ended may
+    be open with no message yet, and its log is not made before the first one, so its folder stays for FORGET_DAYS.
+    """
     removed = 0
     for session_id in _session_ids():
         if session_id == exclude:
             continue
-        log = read_meta(session_id).get("transcript_path")
-        if log and not Path(log).exists():
+        meta = read_meta(session_id)
+        log = meta.get("transcript_path")
+        if not log or _find_log(log) or _unwritten(session_id):
+            continue
+        if meta.get("ended_at") or _started_long_ago(meta.get("started_at")):
             shutil.rmtree(session_dir(session_id), ignore_errors=True)
             removed += 1
     return removed
@@ -179,13 +187,45 @@ def _session_ids() -> list[str]:
     return [p.name for p in (root / "sessions").iterdir() if p.is_dir() and SESSION_ID.fullmatch(p.name)]
 
 
-def _log_is_quiet(log: str | None) -> bool:
-    if not log:
-        return False
+def _unwritten(session_id: str) -> int:
+    return sum(1 for e in read_entries(session_id) if e.get("written") is None)
+
+
+def _find_log(recorded: str) -> Path | None:
+    """The session log at its recorded path, or under the same name in another project folder.
+
+    Claude Code moves the log when a session enters or leaves a git worktree, and no session start follows, so the
+    recorded path can be old while the session goes on.
+    """
+    path = Path(recorded)
+    if path.exists():
+        return path
     try:
-        return time.time() - Path(log).stat().st_mtime > QUIET_MINUTES * 60
+        folders = list(path.parent.parent.iterdir())
+    except OSError:
+        return None
+    return next((folder / path.name for folder in folders if (folder / path.name).exists()), None)
+
+
+def _log_is_quiet_or_gone(recorded: str | None) -> bool:
+    if not recorded:
+        return False
+    log = _find_log(recorded)
+    if log is None:
+        return True
+    try:
+        return time.time() - log.stat().st_mtime > QUIET_MINUTES * 60
     except OSError:
         return False
+
+
+def _started_long_ago(started_at: str | None) -> bool:
+    """Whether a session started more than FORGET_DAYS ago. A start that is not known counts as long ago."""
+    try:
+        started = datetime.fromisoformat(started_at or "").timestamp()
+    except ValueError:
+        return True
+    return time.time() - started > FORGET_DAYS * 24 * 3600
 
 
 def _project_of(path: str) -> str:
