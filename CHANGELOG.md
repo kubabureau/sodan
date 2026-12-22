@@ -4,6 +4,17 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+- `/sodan:setup` installs kbdd 0.9.0: `kbdd check` reports a stale reading of the neighbours as a notice, and finds a file a link names in another Unicode normal form on Linux. Nothing changes for the user's bases.
+- `/sodan:setup` runs on Linux as well as macOS. It asks for git and `python3` on any system: on Linux it names the packages for the system's package manager and installs nothing itself. Without a Node fit for kbdd, it downloads Node for Linux on x64 and arm64, as it does for macOS. Windows is not supported.
+- Setup uses a Node of 22.18 or newer that is already on the computer, on any system. On a computer for which it has no Node to download, it gives the steps to install one and checks the result on the next run.
+- The user's own base goes to `~/Sodan/me` by default when the home has no `Documents` folder.
+- A downloaded Node that does not start on the computer is removed again, with the steps to install one.
+- The README shows a session and a decision note, lists every place setup changes on the computer, and tells how to remove Sodan, what a session and a panel cost, and what leaves the computer.
+- `SECURITY.md`: the threat model, and how to report a vulnerability in private.
+- The plugin's description in its manifest is the README's first line.
+
 ## [0.2.1] - 2026-12-22
 
 - `/sodan:setup` installs kbdd 0.8.0. Nothing changes for the user's bases.

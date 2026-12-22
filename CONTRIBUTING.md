@@ -4,7 +4,7 @@ Sodan follows GitFlow. Work happens on a `feature/<name>` branch from `develop`,
 
 ## Tests
 
-We recommend [uv](https://docs.astral.sh/uv/): `uv sync` installs exactly the versions in `uv.lock`. Then:
+Install the dependencies with [uv](https://docs.astral.sh/uv/): `uv sync` installs exactly the versions in `uv.lock`. Then:
 
 ```bash
 uv run pytest tests -q
@@ -17,6 +17,8 @@ The plugin's scripts and hooks use only the standard library and run on the `pyt
 ```bash
 uv run --python 3.9 --no-project --with pytest --with pyyaml pytest tests/plugin --confcutdir=tests/plugin
 ```
+
+CI (`.github/workflows/ci.yml`) runs these four commands on Ubuntu and on macOS for every pull request into `develop` or `main` and every push to them. It installs kbdd at the version Sodan pins, so the tests that need kbdd run there and are not skipped.
 
 Tests never touch the real machine: kbdd's registry is a temporary folder (`KBDD_HOME`), and nothing writes to `~/.claude` or `~/.sodan`. A test marked `network` reaches a public site and is off by default (`uv run pytest tests -m network`).
 

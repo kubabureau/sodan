@@ -71,7 +71,7 @@ def test_done_machine_prints_set_up(tmp_path, capsys):
     assert json.loads(out) == []
 
 
-def test_answers_default_to_the_starter_folder_under_home(tmp_path, capsys):
+def answers_seen(tmp_path, capsys, *argv):
     seen = {}
 
     class Spy(Toy):
@@ -79,9 +79,29 @@ def test_answers_default_to_the_starter_folder_under_home(tmp_path, capsys):
             seen["answers"] = ctx.answers
             return None
 
-    run(tmp_path, capsys, [Spy("spy")], "plan", "--language", "ru")
-    assert seen["answers"].starter_folder == tmp_path / "Documents" / "Sodan" / "me"
-    assert (seen["answers"].starter_name, seen["answers"].language, seen["answers"].words) == ("me", "ru", None)
+    run(tmp_path, capsys, [Spy("spy")], "plan", *argv)
+    return seen["answers"]
+
+
+def test_answers_default_to_the_starter_folder_in_documents(tmp_path, capsys):
+    (tmp_path / "Documents").mkdir()  # every Mac has it, and most Linux desktops
+    answers = answers_seen(tmp_path, capsys, "--language", "ru")
+    assert answers.starter_folder == tmp_path / "Documents" / "Sodan" / "me"
+    assert (answers.starter_name, answers.language, answers.words) == ("me", "ru", None)
+
+
+def test_a_home_without_documents_gets_the_starter_folder_in_the_home(tmp_path, capsys):
+    # A Linux server has no ~/Documents, and a desktop in another language names it otherwise; setup does not make one.
+    assert answers_seen(tmp_path, capsys).starter_folder == tmp_path / "Sodan" / "me"
+    (tmp_path / "Documents").write_text("a file of that name is no folder for notes")
+    assert answers_seen(tmp_path, capsys).starter_folder == tmp_path / "Sodan" / "me"
+    assert (tmp_path / "Documents").is_file() and not (tmp_path / "Sodan").exists()  # the plan made nothing
+
+
+def test_the_default_folder_ends_in_the_bases_name_and_a_given_folder_wins(tmp_path, capsys):
+    assert answers_seen(tmp_path, capsys, "--name", "work").starter_folder == tmp_path / "Sodan" / "work"
+    given = answers_seen(tmp_path, capsys, "--name", "work", "--starter-folder", str(tmp_path / "notes"))
+    assert given.starter_folder == tmp_path / "notes"
 
 
 def test_a_check_that_fails_stops_the_plan_with_its_message(tmp_path, capsys):
