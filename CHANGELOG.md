@@ -4,6 +4,10 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+- The README shows a session and a decision note, lists every place setup changes on the computer, and tells how to remove Sodan, what a session and a panel cost, and what leaves the computer.
+- `SECURITY.md`: the threat model, and how to report a vulnerability in private.
+- The plugin's description in its manifest is the README's first line.
+
 ## [0.2.1] - 2026-12-22
 
 - `/sodan:setup` installs kbdd 0.8.0. Nothing changes for the user's bases.
