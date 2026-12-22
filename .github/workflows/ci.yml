@@ -1,0 +1,58 @@
+# The checks of CONTRIBUTING.md, on Ubuntu and on macOS: the tests on the project's Python, the linter and the formatter,
+# and the plugin's tests on Python 3.9, the python3 of a stock macOS.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+# The workflow only reads the repository; it holds no secret and publishes nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false # one system's failure does not hide the other's result
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      # Each action is pinned to a commit, with its release beside it: a tag can be moved, a commit cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # kbdd needs Node 22.18 or newer. With kbdd on PATH, the tests that run it are not skipped.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install kbdd at Sodan's pin
+        run: |
+          pin="$(sed -n 's/^KBDD_VERSION = "\([0-9.]*\)".*/\1/p' plugin/scripts/setup.py)"
+          test -n "$pin"
+          npm install --global "@kubabureau/kbdd@$pin"
+          command -v kbdd
+
+      - name: Tests
+        run: uv run pytest tests -q
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: The plugin's tests on Python 3.9
+        run: uv run --python 3.9 --no-project --with pytest --with pyyaml pytest tests/plugin --confcutdir=tests/plugin -q

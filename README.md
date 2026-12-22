@@ -1,6 +1,6 @@
 # Sodan
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/kubabureau/sodan/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kubabureau/sodan/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.
 
