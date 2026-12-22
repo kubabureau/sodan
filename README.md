@@ -1,6 +1,6 @@
 # Sodan
 
-[![CI](https://github.com/kubabureau/sodan/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kubabureau/sodan/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/kubabureau/sodan/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/kubabureau/sodan/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.
 
@@ -96,7 +96,7 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
-Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
+Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu for every change, and on macOS too for every release (`ubuntu-latest` and `macos-latest` in CI).
 
 ## What it touches
 
