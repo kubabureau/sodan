@@ -2,7 +2,7 @@
 
 Which bases a folder sees: the innermost base around it, the neighbours that base declares, and the bases that declare it a neighbour.
 The last part matters for a public base, which names no private neighbour while its decisions live in one. A base outside that set,
-a client's for example, never reaches the session. What counts as a decision, and its date,
+another project's for example, never reaches the session. What counts as a decision, and its date,
 is `decision_notes.py`'s rule, shared with the journal.
 """
 
