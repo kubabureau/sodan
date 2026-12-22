@@ -1,8 +1,9 @@
 """Setup's first steps: git and python3 on PATH, and a Node fit for kbdd, the system's own or one Sodan downloads.
 
-kbdd needs Node 22.18 or newer (the `engines` of its package.json). A fit system Node is used as it is. Otherwise setup downloads the
-official archive from nodejs.org, checks it against the SHA-256 pinned below, and unpacks it into ~/.sodan/runtime, with no
-installer, no password and nothing changed outside ~/.sodan.
+kbdd needs Node 22.18 or newer (the `engines` of its package.json). A fit system Node is used as it is, on any system. Otherwise,
+on macOS and Linux (x64 and arm64), setup downloads the official archive from nodejs.org, checks it against the SHA-256 pinned
+below, and unpacks it into ~/.sodan/runtime, with no installer, no password and nothing changed outside ~/.sodan. On a system with no
+pinned archive it downloads nothing: it gives the user the steps to install Node, and the next run checks the result.
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
@@ -23,14 +24,21 @@ from setup_model import Change, Context, StepFailed
 NODE_MINIMUM = (22, 18, 0)
 NODE_VERSION = "26.15.1"  # an LTS release (nodejs.org/dist/index.json)
 # The archives' SHA-256, from the release's SHASUMS256.txt, pinned here rather than fetched beside the archive: a checksum from the
-# archive's own site does not survive a compromise of the site. A new NODE_VERSION changes these two lines in
-# the same edit; the network test `test_the_pinned_hashes_are_nodejs_orgs` checks them against nodejs.org.
+# archive's own site does not survive a compromise of the site. Each key is the end of an archive's file name, after
+# `node-v<version>-`; an archive that is not here is never downloaded. A new NODE_VERSION changes these four lines in the same
+# edit; the network test `test_the_pinned_hashes_are_nodejs_orgs` checks them against nodejs.org.
 NODE_SHA256 = {
-    "arm64": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
-    "x64": "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32",
+    "darwin-arm64.tar.gz": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
+    "darwin-x64.tar.gz": "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32",
+    "linux-arm64.tar.xz": "47740c479c839dec174bfffccda8207540211c4d33031759fa168472f2fa6420",
+    "linux-x64.tar.xz": "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
 }
 DIST = "https://nodejs.org/dist"
-ARCHES = {"arm64": "arm64", "x86_64": "x64"}  # Python's name of the processor -> Node's, in the archive's name
+# Python's name of the system -> Node's, with the packing of that system's archive.
+SYSTEMS = {"Darwin": "darwin-{arch}.tar.gz", "Linux": "linux-{arch}.tar.xz"}
+# Python's name of the processor -> Node's. Linux calls aarch64 the processor that macOS calls arm64.
+ARCHES = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x64"}
+NEEDED = ".".join(map(str, NODE_MINIMUM[:2]))  # "22.18", as the messages say it
 
 # git keeps the user's bases; python3 starts the plugin's hooks and scripts, each by its own `#!/usr/bin/env python3`.
 TOOLS = ("git", "python3")
@@ -70,31 +78,54 @@ def fit_node(machine: Machine) -> str | None:
     return None
 
 
+def pinned_archive(machine: Machine) -> str | None:
+    """The end of the file name of this machine's Node archive, a key of NODE_SHA256; None where Sodan pins no archive."""
+    system, processor = machine.platform()
+    if system not in SYSTEMS or processor not in ARCHES:
+        return None
+    archive = SYSTEMS[system].format(arch=ARCHES[processor])
+    return archive if archive in NODE_SHA256 else None
+
+
+def install_by_hand() -> str:
+    """The user's steps to a fit Node where setup cannot bring one; the next run finds that Node on PATH and checks its version."""
+    return (
+        f"Install Node {NEEDED} or newer: from https://nodejs.org/en/download or with the system's package manager. "
+        f"Check in a new terminal that `node --version` prints v{NEEDED} or newer, then run setup again."
+    )
+
+
+def no_archive(machine: Machine) -> str:
+    system, processor = machine.platform()
+    return f"Sodan has no Node archive for {system} on {processor}, so it downloads none. {install_by_hand()}"
+
+
 def install_node(machine: Machine) -> Path:
     """Download, check and unpack Node NODE_VERSION into ~/.sodan/runtime/node-v<version>; ~/.sodan/runtime/node points at it."""
-    system, processor = machine.platform()
-    if system != "Darwin" or processor not in ARCHES:
-        raise StepFailed(f"Sodan's setup has no Node for {system} on {processor}; it runs on macOS.")
-    name = f"node-v{NODE_VERSION}-darwin-{ARCHES[processor]}"
+    file = pinned_archive(machine)
+    if file is None:
+        raise StepFailed(no_archive(machine))
+    name = f"node-v{NODE_VERSION}-{file.split('.')[0]}"  # the one folder inside the archive
     root = runtime(machine.home)
     downloads = root / "downloads"
-    archive = downloads / f"{name}.tar.gz"
-    pinned = NODE_SHA256.get(ARCHES[processor])
+    archive = downloads / f"node-v{NODE_VERSION}-{file}"
     try:
-        if pinned is None:
-            raise StepFailed(f"Sodan has no checksum pinned for the Node archive {name}, so it does not download it.")
         try:
-            machine.download(f"{DIST}/v{NODE_VERSION}/{name}.tar.gz", archive, timeout=900)
+            machine.download(f"{DIST}/v{NODE_VERSION}/{archive.name}", archive, timeout=900)
         except OSError as e:
             failed = f"Node {NODE_VERSION} could not be downloaded from nodejs.org ({e})."
             raise StepFailed(f"{failed} Check the internet connection and run setup again.") from e
-        if sha256(archive) != pinned:
+        if sha256(archive) != NODE_SHA256[file]:
             raise StepFailed(
                 "The Node archive from nodejs.org does not match its checksum, so it was removed and nothing was unpacked. "
                 "Run setup again; if this repeats, something on the network changes the download."
             )
         target = root / f"node-v{NODE_VERSION}"
-        unpack(archive, name, target)
+        try:
+            unpack(archive, name, target)
+        except tarfile.CompressionError as e:
+            # A python3 built without liblzma has no `lzma` module and cannot read .tar.xz, the packing of the Linux archives.
+            raise StepFailed(f"This python3 cannot unpack the Node archive ({e}), so nothing was unpacked. {install_by_hand()}") from e
     finally:
         shutil.rmtree(downloads, ignore_errors=True)
     link = root / "node"
@@ -104,6 +135,14 @@ def install_node(machine: Machine) -> Path:
     os.symlink(target.name, fresh)  # relative, so the folder stays valid if the home moves
     os.replace(fresh, link)  # one step: a session never sees the link missing
     return link
+
+
+def remove_node(home: Path) -> None:
+    """Take back what install_node made: the link and the folder of NODE_VERSION."""
+    root = runtime(home)
+    with contextlib.suppress(FileNotFoundError):
+        (root / "node").unlink()
+    shutil.rmtree(root / f"node-v{NODE_VERSION}", ignore_errors=True)
 
 
 def sha256(path: Path) -> str:
@@ -123,7 +162,7 @@ def unpack(archive: Path, name: str, target: Path) -> None:
     staging = target.parent / ".unpacking"
     shutil.rmtree(staging, ignore_errors=True)
     try:
-        with tarfile.open(archive, "r:gz") as tar:
+        with tarfile.open(archive, f"r:{archive.suffix[1:]}") as tar:  # r:gz or r:xz, by the archive's name
             members = tar.getmembers()
             ensure_inside(members, name)
             # Where Python has tarfile's own guard (3.12, and 3.9.17 on), it runs too; the check above is what a 3.9.6 has.
@@ -229,7 +268,7 @@ class Prerequisites:
 
 
 class Node:
-    """A Node fit for kbdd: the system's when it is fit, else Sodan's own under ~/.sodan/runtime."""
+    """A Node fit for kbdd: the system's when it is fit, else Sodan's own under ~/.sodan/runtime, where Sodan pins an archive."""
 
     name = "node"
 
@@ -238,17 +277,22 @@ class Node:
             return None
         system = ctx.machine.which("node")
         found = version_of(ctx.machine, system) if system else None
-        have = f"this Mac has Node {'.'.join(map(str, found))}" if found else "this Mac has no Node"
+        have = f"this computer has Node {'.'.join(map(str, found))}" if found else "this computer has no Node"
+        needs = f"kbdd needs Node {NEEDED} or newer; {have}."
+        if pinned_archive(ctx.machine) is None:
+            return Change(self.name, f"Install Node {NEEDED} or newer", [needs, no_archive(ctx.machine)])
         return Change(
             self.name,
             f"Download Node {NODE_VERSION} from nodejs.org into ~/.sodan/runtime",
-            [
-                f"kbdd needs Node {'.'.join(map(str, NODE_MINIMUM[:2]))} or newer; {have}.",
-                "The archive is checked against the checksum pinned in Sodan before it is unpacked. Nothing outside ~/.sodan changes.",
-            ],
+            [needs, "The archive is checked against the checksum pinned in Sodan before it is unpacked. Nothing outside ~/.sodan changes."],
         )
 
     def apply(self, ctx: Context) -> None:
         install_node(ctx.machine)
         if fit_node(ctx.machine) is None:
-            raise StepFailed("Node was unpacked into ~/.sodan/runtime but does not run. Remove ~/.sodan/runtime and run setup again.")
+            # Not left in place: kbdd_command.find puts Sodan's node first on PATH for kbdd, where a node that cannot start (nodejs.org
+            # builds for glibc; Alpine has musl) would shadow the fit Node the user installs next.
+            remove_node(ctx.machine.home)
+            raise StepFailed(
+                f"Node {NODE_VERSION} from nodejs.org does not run on this computer, so it was removed from ~/.sodan/runtime. " + install_by_hand()
+            )
