@@ -7,7 +7,8 @@
 setup.py plan  [--json] [answers]   what would change, one step per entry; "Sodan is set up" when nothing would
 setup.py apply [answers]            re-checks each step in order and applies the pending ones; stops at the first failure, exit 1
 
-answers: --starter-folder DIR (default ~/Documents/Sodan/me) · --name NAME (default me) · --language TAG (default en) · --words FILE
+answers: --starter-folder DIR (default ~/Documents/Sodan/<name>; ~/Sodan/<name> in a home with no Documents folder) ·
+         --name NAME (default me) · --language TAG (default en) · --words FILE
 
 Setup can run any number of times: a step that is done is not in the plan, and apply checks each step again before it acts, because
 the machine may have changed since the plan was shown. The setup skill (plugin/skills/setup) runs this script and talks to the user.
@@ -80,6 +81,13 @@ def render(changes: list[Change]) -> str:
     return "\n".join(lines)
 
 
+def default_folder(home: Path, name: str) -> Path:
+    """Where the starter base goes when the user names no folder: in ~/Documents, which every Mac and most Linux desktops have; in a
+    home without one (a server, or a desktop that names it in another language), straight in the home. Setup makes no Documents."""
+    documents = home / "Documents"
+    return (documents if documents.is_dir() else home) / "Sodan" / name
+
+
 def main(argv: list[str], machine: Machine | None = None, steps: list[Step] | None = None, plugin: Path = PLUGIN) -> int:
     parser = argparse.ArgumentParser(prog="setup.py")
     answers = argparse.ArgumentParser(add_help=False)
@@ -95,7 +103,7 @@ def main(argv: list[str], machine: Machine | None = None, steps: list[Step] | No
 
     machine = machine or Machine()
     steps = STEPS if steps is None else steps
-    folder = args.starter_folder or machine.home / "Documents" / "Sodan" / args.name
+    folder = args.starter_folder or default_folder(machine.home, args.name)
     ctx = Context(machine, plugin, Answers(folder.expanduser(), args.name, args.language, args.words))
 
     if args.command == "apply":
