@@ -84,7 +84,7 @@ The base `shop` has a git remote, so the note arrives as a pull request from the
 
 ## Install
 
-Setup is written for macOS. Sodan needs Claude Code 2.1.271 or later. In Claude Code:
+Sodan runs on macOS and Linux; Windows is not supported. It needs Claude Code 2.1.271 or later, git and `python3` (3.9 or later). In Claude Code:
 
 ```text
 /plugin marketplace add kubabureau/claude-plugins
@@ -96,17 +96,19 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
+Setup installs no system program. When git or `python3` is missing, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu and on macOS for every change (`ubuntu-latest` and `macos-latest` in CI).
+
 ## What it touches
 
 Setup first prints its plan, one line per change, and a step that is already done is not in the plan. These are all the places it can change:
 
 | What | Where | When |
 | --- | --- | --- |
-| Apple's Command Line Tools, which bring git and `python3` | installed by macOS, through its own dialog | only when the Mac has no git; setup opens the dialog and stops until the tools are there |
-| A Node for kbdd | `~/.sodan/runtime/node`, a link to `~/.sodan/runtime/node-v<version>` | only when the Mac has no Node 22.18 or newer |
-| kbdd, npm package [`@kubabureau/kbdd`](https://www.npmjs.com/package/@kubabureau/kbdd) | `~/.sodan/runtime/kbdd`, with npm's cache in `~/.sodan/runtime/npm-cache` | only when the Mac has no kbdd at the version Sodan pins or newer; an older kbdd of yours stays as it is |
+| git and `python3` | installed by you. On a Mac: Apple's Command Line Tools, through the dialog of macOS, which setup opens. On Linux: the system's package manager; setup names the packages and runs nothing | only when the computer has no git or no `python3`; setup stops until they are there |
+| A Node for kbdd | `~/.sodan/runtime/node`, a link to `~/.sodan/runtime/node-v<version>` | only when the computer has no Node 22.18 or newer. Sodan downloads Node for macOS and Linux, on x64 and arm64; on any other computer it downloads nothing and asks you to install Node |
+| kbdd, npm package [`@kubabureau/kbdd`](https://www.npmjs.com/package/@kubabureau/kbdd) | `~/.sodan/runtime/kbdd`, with npm's cache in `~/.sodan/runtime/npm-cache` | only when the computer has no kbdd at the version Sodan pins or newer; an older kbdd of yours stays as it is |
 | Sodan's base: its rules and the decision type | `~/.sodan/base`, connected to kbdd read-only as `sodan` | always |
-| Your own base | a new or empty folder you choose, `~/Documents/Sodan/me` by default: a git repository with one commit, connected to kbdd under the name you choose | only when no base you can write into keeps decisions |
+| Your own base | a new or empty folder you choose; by default `~/Documents/Sodan/me`, or `~/Sodan/me` when your home has no `Documents` folder: a git repository with one commit, connected to kbdd under the name you choose | only when no base you can write into keeps decisions |
 | kbdd's list of connected bases | `~/.kbdd/connections`: one line for each of the two bases | with the two bases; kbdd makes the folder when it is not there |
 | Sodan's block of rules, from [global-claude-md.md](plugin/base/rules/global-claude-md.md) | `~/.claude/CLAUDE.md`, between the lines `<!-- advisor:begin -->` and `<!-- advisor:end -->` | always; no other line of the file changes |
 
@@ -130,7 +132,7 @@ Sodan has no server, no account and no telemetry: nothing is sent to its author.
 
 What a session reads from your bases becomes part of the conversation: the titles of the recent decisions at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
-The network is used in four places. Setup downloads Node from nodejs.org, when the Mac needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
+The network is used in four places. Setup downloads Node from nodejs.org, when the computer needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
 
 [SECURITY.md](SECURITY.md) has the threat model and tells how to report a vulnerability.
 
@@ -161,7 +163,7 @@ Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a termi
    rm -rf ~/.sodan
    ```
 
-What stays: Apple's Command Line Tools, which other programs use; the notes and merged pull requests in your bases; and kbdd's list of connected bases, `~/.kbdd`, which you can delete when nothing else on the Mac uses kbdd.
+What stays: git and `python3` (on a Mac, Apple's Command Line Tools), which other programs use; the notes and merged pull requests in your bases; and kbdd's list of connected bases, `~/.kbdd`, which you can delete when nothing else on the computer uses kbdd.
 
 ## Working on Sodan
 

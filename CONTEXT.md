@@ -20,7 +20,7 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Section id**: the machine name of a section a note must carry (`decision`, `reason`, `options-rejected`, `source`, `closed-by`, `words`), declared beside its heading in a base's `required:`; the heading is in the base's language. Skills ask `scripts/sections.py` for the heading by id and hard-code none; a base that declares no ids is read by its English headings.
 
-**Setup**: the steps that install what Sodan needs on a user's Mac (git, a Node fit for kbdd, kbdd at its pin, the two bases, the managed block), `plugin/scripts/setup.py`; `setup.py plan` says what would change, `setup.py apply` does it at the user's "yes". Setup can run any number of times: a step already done is not in the plan. The setup skill (`/sodan:setup`) runs it for the user and asks only the starter base's folder, name and language.
+**Setup**: the steps that bring what Sodan needs to a user's computer, macOS or Linux (git and `python3`, which the user installs; a Node fit for kbdd, kbdd at its pin, the two bases, the managed block), `plugin/scripts/setup.py`; `setup.py plan` says what would change, `setup.py apply` does it at the user's "yes". Setup can run any number of times: a step already done is not in the plan. The setup skill (`/sodan:setup`) runs it for the user and asks only the starter base's folder, name and language.
 
 **Setup step**: one thing setup makes true, with `check` (the `Change` it would make, or none) and `apply`; a `Step` in code, listed in order in `STEPS`.
 
