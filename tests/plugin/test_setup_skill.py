@@ -66,7 +66,7 @@ def test_a_program_the_user_must_install_is_guided_and_then_checked_by_the_scrip
     """Where setup cannot install a program itself, the user does it with the model's guidance, and the script checks the result."""
     show = section("2. Show the plan")
     assert "asks the user to install a program" in show
-    for program in ("git", "`python3`", "Node"):
+    for program in ("git", "`python3`", "npm", "Node"):
         assert program in show, program
     assert "the user runs them" in show
     assert "run the plan again: the script checks the result itself" in show
