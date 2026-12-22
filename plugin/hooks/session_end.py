@@ -7,11 +7,15 @@
 Claude Code gives all SessionEnd hooks 1.5 seconds and discards their output, so this only writes one small file.
 """
 
-import contextlib
-import json
 import sys
 
-import sodan_state as state
+try:  # a hook must never break a session, so no import may fail it: a module of the plugin may be missing or unreadable to this python3
+    import contextlib
+    import json
+
+    import sodan_state as state
+except Exception:
+    sys.exit(0)
 
 
 def main() -> None:

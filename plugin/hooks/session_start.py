@@ -7,19 +7,23 @@
 Claude Code adds what this prints to the session's context. It never fails a session: on any error it prints nothing.
 """
 
-import contextlib
-import json
-import os
 import sys
-from pathlib import Path
 
-import sodan_state as state
+try:  # a hook must never break a session, so no import may fail it: a module of the plugin may be missing or unreadable to this python3
+    import contextlib
+    import json
+    import os
+    from pathlib import Path
 
-# The kbdd client and the rule of what a decision is live in scripts/, shared with the journal script.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import sodan_state as state
 
-from kbdd_client import KbddClient, KbddUnavailable  # noqa: E402
-from recent_decisions import recent, render  # noqa: E402
+    # The kbdd client and the rule of what a decision is live in scripts/, shared with the journal script.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+    from kbdd_client import KbddClient, KbddUnavailable
+    from recent_decisions import recent, render
+except Exception:
+    sys.exit(0)
 
 
 def main() -> None:
