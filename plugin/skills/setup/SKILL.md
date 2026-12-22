@@ -28,6 +28,8 @@ The script runs by itself, with the `python3` of the computer:
 
 If the answer is that `python3` is missing, the script cannot start, so the user installs `python3` first. On a Mac, the answer names the developer tools, and the system shows a window that offers to install the Command Line Tools: tell the user to click "Install", wait until it ends (a few minutes), and say when it is done. On Linux, tell the user to install `python3` with the system's package manager (on Debian or Ubuntu: `sudo apt install python3`). Then start again from step 1.
 
+If the script stops with "Sodan needs Python 3.9 or newer", the `python3` of the computer is too old for Sodan, and the message names its version. If it stops with a `SyntaxError` instead, the `python3` is too old even to read the script: run `python3 --version` to learn the version, and tell the user that Sodan needs 3.9 or newer. In both cases the user installs a newer Python first, in a way that makes it the `python3` a new terminal finds: guide the user with the steps for their system, one at a time; the user runs them. Never replace the system's own `python3` (`/usr/bin/python3`): programs of the system need it as it is. When `python3 --version` prints 3.9 or newer in a new terminal, start again from step 1.
+
 ## 1. Look
 
 Run `"<plugin>/scripts/setup.py" plan --json`. The answer is a list of changes, each with `step`, `summary` and `details`.

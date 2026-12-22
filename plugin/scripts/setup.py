@@ -14,21 +14,31 @@ Setup can run any number of times: a step that is done is not in the plan, and a
 the machine may have changed since the plan was shown. The setup skill (plugin/skills/setup) runs this script and talks to the user.
 """
 
-from __future__ import annotations  # `X | None` in annotations on Python 3.9
-
-import argparse
-import json
 import sys
-from dataclasses import asdict
-from pathlib import Path
-from typing import TextIO
 
-from setup_bases import StarterBase, SystemBase
-from setup_block import ManagedBlock
-from setup_kbdd import Kbdd
-from setup_machine import Machine
-from setup_model import Answers, Change, Context, Step, StepFailed
-from setup_node import Node, Prerequisites
+# The plugin's floor is Python 3.9, and a `python3` on PATH proves no version: Ubuntu 20.04 has 3.8, RHEL 8 has 3.6. An older Python
+# fails later and without a reason: on a missing `dataclasses`, a keyword `shutil` does not know, or `list[str]`. So this file refuses
+# it here, before every other import. For that it has no `from __future__ import annotations`, which Python 3.6 cannot read, and
+# its syntax stays what 3.6 parses; its annotations are ones that Python 3.9 can evaluate (`Optional[X]`, not `X | None`).
+if sys.version_info < (3, 9):  # noqa: UP036 (ruff knows the floor from its config and calls this check outdated; it is that floor's check)
+    found = ".".join(map(str, sys.version_info[:3]))
+    sys.exit(
+        f"Sodan needs Python 3.9 or newer, and this computer's python3 is Python {found}. Install Python 3.9 or newer so that it is "
+        "the first `python3` on PATH, check in a new terminal that `python3 --version` prints 3.9 or newer, then run setup again."
+    )
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+from dataclasses import asdict  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Optional, TextIO  # noqa: E402
+
+from setup_bases import StarterBase, SystemBase  # noqa: E402
+from setup_block import ManagedBlock  # noqa: E402
+from setup_kbdd import Kbdd  # noqa: E402
+from setup_machine import Machine  # noqa: E402
+from setup_model import Answers, Change, Context, Step, StepFailed  # noqa: E402
+from setup_node import Node, Prerequisites  # noqa: E402
 
 __all__ = ["KBDD_VERSION", "STEPS", "Answers", "Change", "Context", "Step", "StepFailed", "main"]
 
@@ -88,7 +98,7 @@ def default_folder(home: Path, name: str) -> Path:
     return (documents if documents.is_dir() else home) / "Sodan" / name
 
 
-def main(argv: list[str], machine: Machine | None = None, steps: list[Step] | None = None, plugin: Path = PLUGIN) -> int:
+def main(argv: list[str], machine: Optional[Machine] = None, steps: Optional[list[Step]] = None, plugin: Path = PLUGIN) -> int:
     parser = argparse.ArgumentParser(prog="setup.py")
     answers = argparse.ArgumentParser(add_help=False)
     answers.add_argument("--starter-folder", type=Path)
