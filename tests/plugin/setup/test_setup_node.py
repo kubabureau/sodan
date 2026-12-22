@@ -1,4 +1,4 @@
-"""Prerequisites and Node: macOS with git, and a Node fit for kbdd, the system's or one Sodan downloads, checks and unpacks itself."""
+"""Prerequisites and Node: git and python3 on any system, and a Node fit for kbdd, the system's or one Sodan downloads, checks and unpacks itself."""
 
 from __future__ import annotations
 
@@ -267,14 +267,16 @@ def test_the_pinned_node_is_on_nodejs_org(file):
 # --- prerequisites ------------------------------------------------------------------------------------------------------------
 
 
-def test_macos_with_git_needs_nothing(tmp_path):
+def test_macos_with_git_and_python3_needs_nothing(tmp_path):
     machine = FakeMachine(tmp_path)
-    machine.programs["git"] = "/opt/homebrew/bin/git"
+    machine.programs.update(git="/opt/homebrew/bin/git", python3="/opt/homebrew/bin/python3")
     assert Prerequisites().check(context(machine)) is None
+    assert machine.runs == []  # neither is Apple's stub, so nothing is asked
 
 
 def test_missing_git_stops_with_the_dialog_message(tmp_path):
     machine = FakeMachine(tmp_path)
+    machine.programs["python3"] = "/opt/homebrew/bin/python3"
     machine.on(["xcode-select", "--install"], done())
     change = Prerequisites().check(context(machine))
     assert change is not None and "Command Line Tools" in change.summary
@@ -283,22 +285,60 @@ def test_missing_git_stops_with_the_dialog_message(tmp_path):
     assert machine.runs[-1][0] == ["xcode-select", "--install"]
 
 
-def test_apples_git_stub_without_the_tools_counts_as_missing(tmp_path):
-    # /usr/bin/git is on every macOS; without the Command Line Tools it only opens the dialog, so it is asked about, not run.
+def test_macos_without_python3_asks_for_the_tools_too(tmp_path):
+    # The plugin's hooks and scripts start by `#!/usr/bin/env python3`; on a Mac the Command Line Tools bring it, as they bring git.
     machine = FakeMachine(tmp_path)
-    machine.programs["git"] = "/usr/bin/git"
+    machine.programs["git"] = "/opt/homebrew/bin/git"
+    change = Prerequisites().check(context(machine))
+    assert change is not None and "Command Line Tools" in change.summary
+
+
+@pytest.mark.parametrize("stub", ["git", "python3"])
+def test_apples_stub_without_the_tools_counts_as_missing(tmp_path, stub):
+    # /usr/bin/git and /usr/bin/python3 are on every macOS; without the Command Line Tools each only opens the dialog, so it is asked
+    # about, not run.
+    machine = FakeMachine(tmp_path)
+    machine.programs.update(git="/opt/homebrew/bin/git", python3="/opt/homebrew/bin/python3")
+    machine.programs[stub] = f"/usr/bin/{stub}"
     machine.on(["xcode-select", "-p"], done(returncode=2, stderr="unable to get active developer directory"))
     assert Prerequisites().check(context(machine)) is not None
     machine.on(["xcode-select", "-p"], done(stdout="/Library/Developer/CommandLineTools\n"))
     assert Prerequisites().check(context(machine)) is None
-    assert all(args[0] != "/usr/bin/git" for args, _ in machine.runs)
+    assert all(args[0] != f"/usr/bin/{stub}" for args, _ in machine.runs)
 
 
-def test_linux_is_refused_plainly(tmp_path):
+@pytest.mark.parametrize("system", [("Linux", "x86_64"), ("Linux", "aarch64"), ("FreeBSD", "amd64")])
+def test_any_system_with_git_and_python3_needs_nothing(tmp_path, system):
+    # Off macOS /usr/bin/git is git itself, and there is no xcode-select to ask.
+    machine = FakeMachine(tmp_path, system=system)
+    machine.programs.update(git="/usr/bin/git", python3="/usr/bin/python3")
+    assert Prerequisites().check(context(machine)) is None
+    assert machine.runs == []
+
+
+@pytest.mark.parametrize(
+    ("have", "missing"),
+    [({}, "git and python3"), ({"python3": "/usr/bin/python3"}, "git"), ({"git": "/usr/bin/git"}, "python3")],
+)
+def test_linux_without_a_tool_says_what_to_install_and_installs_nothing(tmp_path, have, missing):
     machine = FakeMachine(tmp_path, system=("Linux", "x86_64"))
-    machine.programs["git"] = "/usr/bin/git"
+    machine.programs.update(have)
     change = Prerequisites().check(context(machine))
-    assert change is not None and "macOS" in change.summary
-    with pytest.raises(StepFailed, match="macOS"):
+    assert change is not None and change.summary == f"Install {missing}"
+    assert "the system's package manager" in change.details[0]
+    assert "Command Line Tools" not in change.summary + change.details[0]
+    with pytest.raises(StepFailed, match=f"Install {missing} with the system's package manager") as failure:
+        Prerequisites().apply(context(machine))
+    assert "run setup again" in str(failure.value)
+    assert machine.runs == []  # the user installs it: setup runs no package manager and asks for no password
+
+
+def test_another_system_without_git_says_how_to_check_it(tmp_path):
+    machine = FakeMachine(tmp_path, system=("FreeBSD", "amd64"))
+    machine.programs["python3"] = "/usr/local/bin/python3"
+    change = Prerequisites().check(context(machine))
+    assert change is not None and change.summary == "Install git"
+    assert "`git --version`" in change.details[0] and "package manager" not in change.details[0]
+    with pytest.raises(StepFailed, match="Install git"):
         Prerequisites().apply(context(machine))
     assert machine.runs == []

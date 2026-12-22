@@ -1,4 +1,4 @@
-"""Setup's first steps: a Mac with git (the Command Line Tools), and a Node fit for kbdd, the system's own or one Sodan downloads.
+"""Setup's first steps: git and python3 on PATH, and a Node fit for kbdd, the system's own or one Sodan downloads.
 
 kbdd needs Node 22.18 or newer (the `engines` of its package.json). A fit system Node is used as it is. Otherwise setup downloads the
 official archive from nodejs.org, checks it against the SHA-256 pinned below, and unpacks it into ~/.sodan/runtime, with no
@@ -32,6 +32,8 @@ NODE_SHA256 = {
 DIST = "https://nodejs.org/dist"
 ARCHES = {"arm64": "arm64", "x86_64": "x64"}  # Python's name of the processor -> Node's, in the archive's name
 
+# git keeps the user's bases; python3 starts the plugin's hooks and scripts, each by its own `#!/usr/bin/env python3`.
+TOOLS = ("git", "python3")
 TOOLS_DIALOG = (
     "macOS shows a dialog that offers to install the Command Line Tools: click Install, wait until it finishes, then run setup again. "
     "If no dialog appears, run `xcode-select --install` in Terminal."
@@ -172,12 +174,13 @@ def target_inside(start: PurePosixPath, target: str, name: str, links: set[PureP
     return bool(parts)
 
 
-def has_git(machine: Machine) -> bool:
-    git = machine.which("git")
-    if git is None:
+def has_tool(machine: Machine, name: str) -> bool:
+    path = machine.which(name)
+    if path is None:
         return False
-    if git == "/usr/bin/git":
+    if machine.platform()[0] == "Darwin" and path == f"/usr/bin/{name}":
         # Apple's stub is on every Mac; without the Command Line Tools, running it only opens the install dialog, so ask instead.
+        # Only on a Mac: elsewhere /usr/bin/git is git itself, and there is no xcode-select.
         try:
             return machine.run(["xcode-select", "-p"], timeout=15).returncode == 0
         except (OSError, subprocess.TimeoutExpired):
@@ -185,23 +188,41 @@ def has_git(machine: Machine) -> bool:
     return True
 
 
+def how_to_install(system: str, missing: list[str]) -> str:
+    """The user's steps on a system where setup installs no program itself: it runs no package manager and asks for no password."""
+    names = " and ".join(missing)
+    if system == "Linux":
+        packages = " ".join(missing)
+        return (
+            f"Install {names} with the system's package manager (on Debian or Ubuntu: `sudo apt install {packages}`; "
+            f"on Fedora: `sudo dnf install {packages}`), then run setup again."
+        )
+    checks = " and ".join(f"`{name} --version`" for name in missing)
+    return f"Install {names}, check in a new terminal that {checks} answer{'s' if len(missing) == 1 else ''}, then run setup again."
+
+
 class Prerequisites:
-    """macOS, and git from the Command Line Tools, which also bring python3. The one step the user takes by hand."""
+    """git and python3 on PATH, on any system. The one step the user takes by hand: on a Mac through Apple's dialog, elsewhere with
+    the system's own installer."""
 
     name = "prerequisites"
 
+    def missing(self, ctx: Context) -> list[str]:
+        return [name for name in TOOLS if not has_tool(ctx.machine, name)]
+
     def check(self, ctx: Context) -> Change | None:
+        missing = self.missing(ctx)
+        if not missing:
+            return None
         system, _ = ctx.machine.platform()
-        if system != "Darwin":
-            return Change(self.name, "Sodan's setup runs on macOS only", [f"This machine runs {system}; setup changes nothing here."])
-        if not has_git(ctx.machine):
-            return Change(self.name, "Install Apple's Command Line Tools, which bring git", [TOOLS_DIALOG])
-        return None
+        if system == "Darwin":
+            return Change(self.name, "Install Apple's Command Line Tools, which bring git and python3", [TOOLS_DIALOG])
+        return Change(self.name, f"Install {' and '.join(missing)}", [how_to_install(system, missing)])
 
     def apply(self, ctx: Context) -> None:
         system, _ = ctx.machine.platform()
         if system != "Darwin":
-            raise StepFailed(f"Sodan's setup runs on macOS only, and this machine runs {system}.")
+            raise StepFailed(how_to_install(system, self.missing(ctx)))
         with contextlib.suppress(OSError, subprocess.TimeoutExpired):  # the message below says what to do in Terminal
             ctx.machine.run(["xcode-select", "--install"], timeout=30)
         raise StepFailed(TOOLS_DIALOG)  # setup cannot go on until the user has clicked through the dialog
