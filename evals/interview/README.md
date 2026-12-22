@@ -4,7 +4,7 @@ The interview skill (`plugin/skills/interview/SKILL.md`) is followed by a model,
 
 ## The pieces
 
-- `prepare.py --run DIR --language CODE` makes a fresh starter base in a test registry and a session journal of its own, and prints the four values the interviewer uses (`KBDD_HOME`, `Sodan session`, `Sodan plugin`, `Sodan data`).
+- `prepare.py --run DIR --language CODE` makes a fresh starter base in a test registry and a session of its own, with its decision file, and prints the four values the interviewer uses (`KBDD_HOME`, `Sodan session`, `Sodan plugin`, `Sodan data`).
 - `kbdd_call.py <tool> '<json>'` is one kbdd MCP call against the run's registry. The interviewer uses it in place of the session's kbdd tools, which speak to the machine's real registry. It refuses to run without `KBDD_HOME`.
 - `persona.py --card cards/<persona>.md --transcript FILE` gives the persona's next message: a separate headless Claude (`claude -p`) that knows only its card and the transcript, with hooks off and no reply language or output style from the user's settings. A separate process keeps the persona blind to the interviewer's rules.
 

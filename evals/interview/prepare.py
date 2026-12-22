@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepares one interview run: a fresh starter base in a test registry, and a Sodan session journal of its own.
+"""Prepares one interview run: a fresh starter base in a test registry, and a Sodan session of its own, with its decision file.
 
 prepare.py --run DIR --language CODE      makes DIR/base, DIR/kbdd-home, DIR/plugin-data; prints the values the interviewer uses
 

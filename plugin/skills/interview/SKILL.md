@@ -95,7 +95,7 @@ When the note exists, the proposal shows the change: the summary is updated, and
 
 At the user's "yes", write it with kbdd's `save_note` (base, path, text). If `save_note` refuses, show the reason in plain words, fix the note, and ask again.
 
-At the user's "yes", the first time this session writes that file, record it in the session's journal, so that wrap-up commits it (a later edit of the same file in the same session needs no second entry):
+At the user's "yes", the first time this session writes that file, record it in the session's decision file, so that wrap-up commits it (a later edit of the same file in the same session needs no second entry):
 
 ```bash
 "<plugin>/scripts/decisions.py" add --data <data> --session <id> --json - <<'EOF'
@@ -105,7 +105,7 @@ EOF
 
 Then say in one short line, in the user's language, that the note is written.
 
-**The past decision** is not written with `save_note`. Ask for one decision the user took and is glad of, or regrets: what was decided, why, and what the user turned down. Show it as the note will look: the title, then the decision, the reason and the options rejected under the headings `sections.py` gave for `decision`, in the base's language and in the first person; wrap-up adds the source. When the decision was taken long ago, its text says when, in the user's own terms ("three years ago"), never a date you worked out. The file's name and slug are in the base's language too, written in Latin letters (a transliteration for a language in another script). Use `closed-by` only when a note replaces another; a first interview never needs it. At the user's "yes" record it in the journal as a decision, with the same text (`kind` "decision", with `title`, `decision`, `reason`, `rejected`, `base` and `words`, as the session rules say), and say in one line that it is noted. Wrap-up writes it.
+**The past decision** is not written with `save_note`. Ask for one decision the user took and is glad of, or regrets: what was decided, why, and what the user turned down. Show it as the note will look: the title, then the decision, the reason and the options rejected under the headings `sections.py` gave for `decision`, in the base's language and in the first person; wrap-up adds the source. When the decision was taken long ago, its text says when, in the user's own terms ("three years ago"), never a date you worked out. The file's name and slug are in the base's language too, written in Latin letters (a transliteration for a language in another script). Use `closed-by` only when a note replaces another; a first interview never needs it. At the user's "yes" record it in the decision file as a decision, with the same text (`kind` "decision", with `title`, `decision`, `reason`, `rejected`, `base` and `words`, as the session rules say), and say in one line that it is noted. Wrap-up writes it.
 
 **The live decision** the user came with is not a decision yet. It goes into `profile/work.md` as the open question, in the user's words.
 
@@ -123,9 +123,9 @@ Then close, in the user's language:
 
 ## Without the session start
 
-When the session start's lines are missing, there is no session journal. Then:
+When the session start's lines are missing, the session has no decision file. Then:
 
 - Find the plugin folder from this skill's own folder (two levels up) and use it for `sections.py`.
-- Write each accepted `about` note with `save_note`, as above, and skip the journal entry.
+- Write each accepted `about` note with `save_note`, as above, and skip its entry in the decision file.
 - Write the past decision yourself with `save_note`, at `decisions/<today>-<slug>.md`, with front matter `type: decision`, `status: accepted`, `updated` and `source`, and the four sections under the headings `sections.py` gives for `decision`.
 - At the end, tell the user plainly that the notes are written in the base but not committed to its history, and that running wrap-up in a session with Sodan's hooks, or `git commit` in the base, records them.

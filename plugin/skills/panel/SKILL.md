@@ -46,4 +46,4 @@ To continue a role, first resume its agent: send it a message (SendMessage to th
 
 ## 6. Bring the verdict
 
-Give the user the counts, every item that should change the text with its fix, and then the questions, one at a time. Record their decision on each item in the sitting's `README.md` (a table: item, decision), with the roles, models and token cost of the sitting. Each decision that passes the threshold is also a journal entry (the rules' "record each decision at yes").
+Give the user the counts, every item that should change the text with its fix, and then the questions, one at a time. Record their decision on each item in the sitting's `README.md` (a table: item, decision), with the roles, models and token cost of the sitting. Each decision that passes the threshold is also an entry of the session's decision file (the rules' "record each decision at yes").

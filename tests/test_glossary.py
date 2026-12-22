@@ -58,3 +58,24 @@ def test_glossary_names_exist_in_the_tree():
 def test_a_renamed_class_or_path_is_caught():
     glossary = "**Decision file**: the reader is `NoSuchReader`, in `scripts/gone.py`."
     assert stale_names(glossary, ROOT) == ["NoSuchReader", "scripts/gone.py"]
+
+
+# Files about the interview, which writes entries into a session's decision file and has no business with the journal.
+DECISION_FILE_ONLY = ["plugin/skills/interview/SKILL.md", "evals/interview/README.md", "evals/interview/checklist.md", "evals/interview/prepare.py"]
+
+
+def prose_files(root: Path) -> list[Path]:
+    folders = [root / "plugin", root / "evals", root / "docs"]
+    return [*root.glob("*.md"), *(p for folder in folders for p in folder.rglob("*") if p.is_file() and p.suffix in {".py", ".md"})]
+
+
+def test_a_sessions_decision_file_is_not_called_its_journal():
+    """The glossary keeps "journal" for the view over the decision notes of all bases; the file of one session's entries is the
+    decision file. A text that calls that file a journal sends its reader to the wrong thing."""
+    named = re.compile(r"session(?:'s)? journal", re.IGNORECASE)
+    offenders = [str(p.relative_to(ROOT)) for p in prose_files(ROOT) if named.search(p.read_text(errors="ignore"))]
+    assert offenders == []
+    for file in DECISION_FILE_ONLY:
+        text = (ROOT / file).read_text()
+        assert "journal" not in text.lower(), f"{file} says journal; it means the decision file"
+        assert "decision file" in text, file
