@@ -301,6 +301,19 @@ def test_a_failure_after_the_folder_is_made_leaves_nothing_behind(machine, plugi
     assert list(empty.iterdir()) == [] and not (tmp_path / "absent").exists()
 
 
+def test_a_git_that_does_not_run_names_no_one_systems_installer(machine, plugin, kbdd):
+    def gone(args, env):
+        raise FileNotFoundError("git")
+
+    machine.on(["git"], gone)
+    with pytest.raises(StepFailed, match="git did not run") as failure:
+        StarterBase().apply(context(machine, plugin))
+    said = str(failure.value)
+    assert "Command Line Tools" not in said  # a Mac's way to git; setup's first step says each system's own
+    assert "setup's first step says how to install it" in said and said.endswith("run setup again.")
+    assert not (machine.home / "Documents" / "Sodan" / "me").exists()
+
+
 # The real kbdd
 
 
