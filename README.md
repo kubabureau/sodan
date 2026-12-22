@@ -4,6 +4,8 @@
 
 Sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.
 
+The name is the Japanese word *sōdan* (相談), "consultation": talking a matter over with someone before you decide. Sōdan is written Sodan, without the macron, in the plugin's name, the commands and the rest of this page.
+
 It brings a way of working with an agent: rules every session follows, the journal, the panels, and a first-day interview so the agent knows who it works with. Its memory is your own knowledge bases: folders of markdown notes connected to [kbdd](https://github.com/kubabureau/kbdd), the tool that checks the notes and lets an agent read and write them within the rules a base declares. Nothing is written to a base without your "yes".
 
 ## What it does in a session
