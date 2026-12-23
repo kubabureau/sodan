@@ -40,6 +40,8 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Wrap-up**: the skill that ends a session: shows the decision file, lets the user edit it, writes the decision notes on work branches, and hands the session over: in the terminal, or in one issue when the user's rules ask for one.
 
+**Work log**: the user's own story of their work, one file per day in a folder their rules name: what they wanted, what happened, what surprised them. Its README says which lines an entry has and which of them wrap-up drafts. Not the session log, which is Claude Code's record of a session, and not the journal, which lists decisions.
+
 **Decision note**: a kbdd note of type `decision` (or `adr`, in a base that keeps ADRs) in the base a decision belongs to: what was decided, the reason, the options rejected, and the session it came from. What the journal shows.
 
 **Recent decisions**: the decision notes of the last 7 days that the session start lists, from the bases the session's folder sees: the folder's own base, the neighbours it declares, and the bases that declare it a neighbour. At most 10 lines; the journal lists the rest.

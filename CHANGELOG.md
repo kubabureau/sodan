@@ -4,6 +4,8 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+- `/sodan:wrap-up` can draft an entry of a work log: what you wanted, what happened, what surprised you. It does so only when your own instructions name a log folder; the folder's README says which lines an entry has. Your own line is optional, and nothing is written before your "yes". The plugin's README shows how to switch it on.
+
 ## [0.4.0] - 2026-12-22
 
 - The session files, with the decisions not yet written, are in `~/.sodan/sessions` and no longer in the plugin's data folder, which Claude Code deletes when the plugin or its marketplace is removed. The first session start after the update moves them and leaves a link in the old place, so a session that is already open goes on. **Restart the sessions that were open during the update:** until then they run the cleanup of the old version, which has the error below.

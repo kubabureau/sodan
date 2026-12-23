@@ -29,6 +29,27 @@ The session start reads the bases in code, through `scripts/kbdd_client.py`, and
 
 The journal skill reads the bases the same way, through `scripts/journal.py`, over every base rather than the folder's. Reading in code rather than by one tool call per step is client-side code mode: the notes that are not needed never enter the context.
 
+## The work log
+
+Wrap-up can draft an entry of a work log, the story that git and the decision notes do not keep. It is off until your own instructions, for example `~/.claude/CLAUDE.md`, name a folder and the subjects it is for:
+
+```markdown
+- Work log: `~/notes/log`. Offer an entry at wrap-up when the session worked on the garden app.
+```
+
+The `README.md` of that folder says what an entry looks like:
+
+```markdown
+One file per day, `YYYY-MM-DD.md`, in English. The lines of an entry:
+
+1. (draft) What I was trying to do.
+2. (draft) What happened, with a real number.
+3. (draft) What surprised me or went wrong.
+4. (mine) What I would tell a friend about it.
+```
+
+Sodan drafts the lines marked `draft` from the session and asks whether you want to add your own; a plain "yes" to the draft skips it. If the folder or its lines are missing, wrap-up says so and creates nothing.
+
 ## What is here
 
 | Path | What it does |
@@ -45,4 +66,4 @@ Every script here uses the standard library only, runs on Python 3.9 or later, a
 
 ## What it costs
 
-As `claude --plugin-dir plugin plugin details sodan` counts it: about 780 tokens added to every session (the descriptions of five skills and six role files); the hooks cost no context. That count leaves out the tools of kbdd's MCP server, which the plugin declares: Claude Code learns them only when the server starts. kbdd 0.9.0 answers `tools/list` with 13 tools, whose names, descriptions and input schemas are about 7,000 characters (about 1,750 tokens, at 4 characters to a token). A session carries all of them when Claude Code loads MCP tools at its start, and only their names, until it first needs a tool, when Claude Code defers them (its tool search). On top of that, the session start prints four lines and the recent decisions, and the main session reads the session rules once (about 800 tokens). The recent decisions of two bases come to about 2,100 characters (about 530 tokens), and the hook takes 0.3 to 0.5 s with kbdd installed. On invoke: interview about 4.2k tokens, wrap-up about 4k, setup about 2.7k, panel about 1.6k, journal about 480, each role about 550 to 720. A journal list passes about 1,800 characters (about 440 tokens) through the context, against about 88,800 (about 22,200 tokens) when the model makes the same kbdd calls itself (`bases` once, `vocabulary` once per base, `notes` once per base that keeps decisions); it takes about 5 s, most of it in `gh`. These numbers are from one computer's bases and grow with the number of bases and notes. A panel of three critics and a judge uses about 500k subagent tokens.
+As `claude --plugin-dir plugin plugin details sodan` counts it: about 800 tokens added to every session (the descriptions of five skills and six role files); the hooks cost no context. That count leaves out the tools of kbdd's MCP server, which the plugin declares: Claude Code learns them only when the server starts. kbdd 0.9.0 answers `tools/list` with 13 tools, whose names, descriptions and input schemas are about 7,000 characters (about 1,750 tokens, at 4 characters to a token). A session carries all of them when Claude Code loads MCP tools at its start, and only their names, until it first needs a tool, when Claude Code defers them (its tool search). On top of that, the session start prints four lines and the recent decisions, and the main session reads the session rules once (about 800 tokens). The recent decisions of two bases come to about 2,100 characters (about 530 tokens), and the hook takes 0.3 to 0.5 s with kbdd installed. On invoke: interview about 4.2k tokens, wrap-up about 5k, setup about 2.7k, panel about 1.6k, journal about 480, each role about 550 to 720. A journal list passes about 1,800 characters (about 440 tokens) through the context, against about 88,800 (about 22,200 tokens) when the model makes the same kbdd calls itself (`bases` once, `vocabulary` once per base, `notes` once per base that keeps decisions); it takes about 5 s, most of it in `gh`. These numbers are from one computer's bases and grow with the number of bases and notes. A panel of three critics and a judge uses about 500k subagent tokens.
