@@ -4,6 +4,8 @@ Every release of Sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
 - `/sodan:wrap-up` can draft an entry of a work log: what you wanted, what happened, what surprised you. It does so only when your own instructions name a log folder; the folder's README says which lines an entry has. Your own line is optional, and nothing is written before your "yes". The plugin's README shows how to switch it on.
 
 ## [0.4.0] - 2026-12-22
