@@ -1,10 +1,8 @@
-# The checks of CONTRIBUTING.md, on Ubuntu and on macOS: the tests on the project's Python, the linter and the formatter,
+# The checks of CONTRIBUTING.md, on Ubuntu for every pull request and on macOS too for one into main: the tests on the project's Python, the linter and the formatter,
 # and the plugin's tests on Python 3.9, the python3 of a stock macOS.
 name: CI
 
 on:
-  push:
-    branches: [develop, main]
   pull_request:
     branches: [develop, main]
 
@@ -23,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false # one system's failure does not hide the other's result
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # GitHub may take long to give a macOS runner, so only a release or a hotfix waits for one.
+        os: ${{ fromJSON(github.base_ref == 'main' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       # Each action is pinned to a commit, with its release beside it: a tag can be moved, a commit cannot.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
