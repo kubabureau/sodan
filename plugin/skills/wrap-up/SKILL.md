@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Use at the end of a working session, when the user says "wrap up", or when the session start offered the wrap-up of an earlier session. Shows the decisions recorded at the user's "yes", adds what the conversation shows was missed, lets the user edit the list, writes the accepted ones as kbdd decision notes (through a pull request, or straight to the default branch of a base with no remote), and hands the session over where the user's rules ask for it.
+description: Use at the end of a working session, when the user says "wrap up", or when the session start offered the wrap-up of an earlier session. Shows the decisions recorded at the user's "yes", adds what the conversation shows was missed, lets the user edit the list, writes the accepted ones as kbdd decision notes (through a pull request, or straight to the default branch of a base with no remote), offers a work log entry where the user's rules name a log folder, and hands the session over where those rules ask for it.
 ---
 
 # Wrap-up
@@ -26,7 +26,7 @@ The current one, or an earlier one of this folder that the session start offered
 
 ## 2. Propose
 
-Print one list, in this shape, in the user's language, and nothing else (a skill that runs wrap-up at its own end, as the interview does, may add its lines after the list):
+Print one list, in this shape, in the user's language, and nothing else (a skill that runs wrap-up at its own end, as the interview does, may add its lines after the list; the draft of the section Work log follows it, when there is one):
 
 ```
 Wrap-up of this session (<date>)
@@ -54,7 +54,7 @@ Accept all, edit a line, or drop a line?
 
 A lesson whose note does not exist is said so, and proposed as a decision instead.
 
-If kbdd is not reachable, say "kbdd is not reachable: the memory is missing", print the list for the user to keep, and stop here.
+If kbdd is not reachable, say "kbdd is not reachable: the memory is missing", print the list for the user to keep, and write no decisions. Only the section Work log is still done, because the log does not need kbdd; then stop.
 
 ## 3. Edit
 
@@ -121,6 +121,8 @@ Every entry gets a mark before the wrap-up ends, or the session is offered again
 
 A base outside git gets its notes written in place, and the handover quotes them.
 
+An accepted log entry is written in this step too, as the section Work log says.
+
 ## 5. Hand over
 
 Hand the session over in an issue only when the user's rules ask for one, for example in their global `CLAUDE.md`. Then the session has one handover issue, in the tracker and project those rules name, assigned to the user, status Todo; its title, language and sections follow the rules, and without a title in them it is "Review: session of <date> (<gist>)". Add one item per decision PR or local commit, beside any other work of the session. The open questions go where those rules put what needs the user. If the session already has a handover issue, update its items in place. If nothing was written and nothing else changed, make no issue.
@@ -128,3 +130,31 @@ Hand the session over in an issue only when the user's rules ask for one, for ex
 Without such rules there is no issue: the summary in the terminal is the handover. It lists each note written with its base and its PR or commit, every written note the user dropped with its path (on disk, not committed), and the open questions, which then get `--where "summary"` as their mark.
 
 End with a short summary in the terminal, which names every written note the user dropped (its file is on disk, not committed), and the link to the issue when there is one.
+
+## Work log
+
+A work log tells the story of the work, which neither git nor the decision notes keep: what the user wanted, what happened, what surprised them. Offer an entry only when the user's rules name a log folder, for example in their global `CLAUDE.md`. Without such a rule, say nothing about a log.
+
+**When to offer it.** For the current session only: the decision file of an earlier one does not hold the story. The rule may name the subjects the log is for. When the session worked on none of them, do not offer an entry, and say so in one line in the summary, so a wrong guess is seen. When the user asks for a log entry, offer it whatever the subject.
+
+**The lines.** The `README.md` of the log folder says which lines an entry has, which of them Sodan drafts, which are the user's own, and the language. If the folder or its README is missing, or the README names no lines, skip the log and name the cause in the summary. Create neither the folder nor its README. Never fall back to lines of your own.
+
+**The draft.** Print it after the list of section 2, under the heading "Work log", in the log's language and in plain words:
+
+- Only facts and numbers of this session. When a line has no answer (nothing went wrong, nothing was measured), write that; never make one up.
+- A decision is one plain sentence. Its reason and the rejected options are in the decision note.
+- Leave out what came from a base on another subject, names of people and clients, and secrets. If such a detail matters to the story, ask about it under the draft.
+
+**The user's own line** is optional. Under the draft, ask once whether they want to add something of their own, and suggest one or two subjects from the session's facts, never a finished sentence:
+
+```
+Would you like to add something of your own? For example: <subject> · <subject>. You can skip this.
+```
+
+- A plain yes accepts the draft and skips the user's own line: leave the line out of the entry, and do not mention it again.
+- When they want to add something and do not know what, ask one short question, the one that fits the session: "Which of this would you tell a friend over dinner?" or "Which of this would you write in your own diary?"
+- Write their answer word for word.
+
+**Writing it.** Write nothing before the user answers; they edit, accept or drop the draft. The file is `<YYYY-MM-DD>.md` in the log folder, named by the day of the session, unless the README says otherwise. If the file exists, add the entry at its end after a line `---`, and never change an entry that is already there. If the day's file already tells this session, offer nothing.
+
+Save the entry as section 4 saves a note: through a pull request when the folder's repository has a remote (on the same branch and in the same pull request as the decisions, when they go to the same repository), in one local commit when it has none (`docs(log): <date>` when the commit holds only the entry), and in place when the folder is outside git. The log folder need not be a kbdd base, so `kbdd check` runs only when it lies in one. Look for the day's file in the open `journal/` pull requests too: if one holds it, add the entry on that branch. The summary names the file, and its pull request or commit.

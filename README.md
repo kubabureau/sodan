@@ -12,7 +12,7 @@ It brings a way of working with an agent: rules every session follows, the journ
 
 - **Reads before it advises.** Before it advises on a plan, a process or a decision, the session searches your bases and names the notes it found.
 - **Records each decision at your "yes".** A decision goes into the session's decision file the moment you accept it, with its reason and the options you rejected, so a long conversation that gets compacted loses nothing.
-- **Wraps up.** `/sodan:wrap-up` shows the recorded decisions, adds what the conversation shows was missed, lets you edit the list, and writes the accepted ones as notes in the bases they belong to: through a pull request in a base with a remote, in one commit in a base without one.
+- **Wraps up.** `/sodan:wrap-up` shows the recorded decisions, adds what the conversation shows was missed, lets you edit the list, and writes the accepted ones as notes in the bases they belong to: through a pull request in a base with a remote, in one commit in a base without one. If your own instructions name a work log folder, it also drafts the day's entry ([how to switch it on](plugin/README.md#the-work-log)).
 - **Shows the journal.** `/sodan:journal` lists the decisions of all your bases, newest first, and the ones still waiting to be written. A session starts with the decisions of the last 7 days of its folder's bases.
 - **Convenes a panel.** `/sodan:panel` runs several critics on one text, plan or decision, each with its own source and mandate, and a judge who sorts their findings by what they stand on. You decide each finding.
 - **Interviews you on the first day.** `/sodan:interview` asks short questions, one at a time, and fills the profile of your base; each note is shown first and written only at your "yes".
@@ -116,14 +116,14 @@ Setup first prints its plan, one line per change, and a step that is already don
 
 The hooks keep one folder for each session in `~/.sodan/sessions`: its decision file, and the session's folder, times and the path of its log. Claude Code keeps the plugin itself under `~/.claude/plugins/`; the plugin's data folder there, `~/.claude/plugins/data/sodan-kubabureau`, holds only a link to `~/.sodan/sessions`, for the sessions that began on version 0.3.0 or earlier.
 
-After setup, Sodan writes in your bases only: a note at your "yes", a `journal/` branch and its pull request at a wrap-up, and the folder of a panel's sitting, `findings/<date>-<subject>/`.
+After setup, Sodan writes in your bases only: a note at your "yes", a `journal/` branch and its pull request at a wrap-up, and the folder of a panel's sitting, `findings/<date>-<subject>/`. The one other place is a work log folder, when your own instructions name one: an entry at your "yes", saved the same way as a note.
 
 ## What it costs
 
 Sodan is free. It costs tokens of your Claude plan, as any session does:
 
-- **Every session:** a little over 2,000 tokens at the start: about 780 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and Sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
-- **A skill, when you call it:** about 4,000 tokens for a wrap-up or the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
+- **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and Sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
+- **A skill, when you call it:** about 5,000 tokens for a wrap-up, about 4,000 for the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
 The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each was counted and what each part of the plugin does.
@@ -134,7 +134,7 @@ Sodan has no server, no account and no telemetry: nothing is sent to its author.
 
 What a session reads from your bases becomes part of the conversation: the titles of the recent decisions at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
-The network is used in four places. Setup downloads Node from nodejs.org, when the computer needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
+The network is used in four places. Setup downloads Node from nodejs.org, when the computer needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base, or of your work log's repository, and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
 
 [SECURITY.md](SECURITY.md) has the threat model and tells how to report a vulnerability.
 
