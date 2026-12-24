@@ -1,6 +1,6 @@
-# Sodan
+# sodan
 
-Sodan is a personal advisor that runs in Claude Code. It keeps a journal of the user's decisions in the user's own kbdd bases, and it reads those bases before it advises. This base holds the rules and types that Sodan brings to every user. It is read-only: an update of Sodan replaces it whole.
+sodan is a personal advisor that runs in Claude Code. It keeps a journal of the user's decisions in the user's own kbdd bases, and it reads those bases before it advises. This base holds the rules and types that sodan brings to every user. It is read-only: an update of sodan replaces it whole.
 
 ## Rules
 

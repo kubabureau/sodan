@@ -209,7 +209,7 @@ def test_recent_skips_a_base_whose_tools_fail(world):
 
 def test_render_names_the_bases_and_lists_each_decision():
     lines = render(["team-notes", "project"], [Decision("2026-12-10", "team-notes", "T", "a/b.md")])
-    assert lines[0].startswith("Sodan: decisions of the last 7 days in team-notes, project.")
+    assert lines[0].startswith("sodan: decisions of the last 7 days in team-notes, project.")
     assert lines[1] == "  2026-12-10  team-notes  T  (a/b.md)"
 
 
@@ -217,15 +217,15 @@ def test_render_caps_the_list_and_points_to_the_journal():
     many = [Decision("2026-12-10", "b", f"T{i}", f"p{i}.md") for i in range(13)]
     lines = render(["b"], many)
     assert len(lines) == 1 + 10 + 1
-    assert lines[-1] == "Sodan: 3 more; /sodan:journal lists them."
+    assert lines[-1] == "sodan: 3 more; /sodan:journal lists them."
 
 
 def test_render_says_when_there_is_nothing_recent():
-    assert render(["profile"], []) == ["Sodan: no decisions in the last 7 days in profile."]
+    assert render(["profile"], []) == ["sodan: no decisions in the last 7 days in profile."]
 
 
 def test_render_says_when_the_folder_is_in_no_base():
-    assert render([], []) == ["Sodan: this folder is in no kbdd base, so no recent decisions are shown."]
+    assert render([], []) == ["sodan: this folder is in no kbdd base, so no recent decisions are shown."]
 
 
 # --- the hook ------------------------------------------------------------------------------------------------------------
@@ -249,7 +249,7 @@ def test_hook_lists_the_recent_decisions_after_the_rules(world, sodan_data, tmp_
     out = run_start(world["project"], sodan_data, tmp_path)
     lines = out.stdout.splitlines()
     assert out.returncode == 0
-    assert lines[0] == "Sodan session: NOW"
+    assert lines[0] == "sodan session: NOW"
     # The hook takes today's date, so the list may be empty on another day; the bases it names do not change.
     assert any("the last 7 days in project, team-notes." in line for line in lines)
     assert "A client's decision" not in out.stdout
@@ -260,8 +260,8 @@ def test_hook_says_the_bases_are_out_of_reach_without_kbdd(sodan_data, tmp_path,
     out = run_start(tmp_path, sodan_data, tmp_path)
     lines = out.stdout.splitlines()
     assert out.returncode == 0
-    assert lines[0] == "Sodan session: NOW"
-    assert lines[-1].startswith("Sodan: kbdd is not reachable")
+    assert lines[0] == "sodan session: NOW"
+    assert lines[-1].startswith("sodan: kbdd is not reachable")
 
 
 def test_recent_never_lists_the_notes_of_a_base_without_decision_types(world):

@@ -22,7 +22,7 @@ EVENTS = ["took", "found", "done", "blocked"]
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="stream.py")
-    # --data: the folder the session start printed as "Sodan data:"; without it, ~/.sodan.
+    # --data: the folder the session start printed as "sodan data:"; without it, ~/.sodan.
     data = argparse.ArgumentParser(add_help=False)
     data.add_argument("--data")
     commands = parser.add_subparsers(dest="command", required=True)

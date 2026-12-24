@@ -1,6 +1,6 @@
-"""Setup's two base steps: Sodan's system base, copied to ~/.sodan/base and connected read-only as `sodan`, and the user's starter base.
+"""Setup's two base steps: sodan's system base, copied to ~/.sodan/base and connected read-only as `sodan`, and the user's starter base.
 
-The system base is Sodan's: an update replaces the copy whole, so it never meets an edit, and kbdd refuses every write into it. The
+The system base is sodan's: an update replaces the copy whole, so it never meets an edit, and kbdd refuses every write into it. The
 starter base is the user's: it is made from the template only when no base the user can write into declares the type `decision`,
 and setup never writes into a folder that holds anything. Both steps read what is connected through kbdd's contract (the MCP tools
 `bases`, and `vocabulary` for a base's types), never through kbdd's registry files.
@@ -21,9 +21,9 @@ from setup_model import Change, Context, StepFailed
 
 SYSTEM = "sodan"  # the name the system base declares and is connected under
 DECISION = "decision"  # the type whose presence in a writable base means the user has a place for decisions
-FINDER = starter_base.FINDER  # macOS Finder writes it into any folder it shows; never Sodan's or the user's content
-COMMIT = "Sodan: the starter base"
-FALLBACK_AUTHOR = ["-c", "user.name=Sodan", "-c", "user.email=sodan@localhost"]
+FINDER = starter_base.FINDER  # macOS Finder writes it into any folder it shows; never sodan's or the user's content
+COMMIT = "sodan: the starter base"
+FALLBACK_AUTHOR = ["-c", "user.name=sodan", "-c", "user.email=sodan@localhost"]
 
 
 def shown(ctx: Context, path: Path) -> str:
@@ -84,9 +84,9 @@ def differences(source: Path, copy: Path) -> list[str]:
     """The files in which the copy is not the plugin's base, one line each, for the plan."""
     skipped = build_output(source)
     want, have = files(source, skipped), files(copy, skipped)
-    lines = [f"{p}: new in Sodan's base" for p in want if p not in have]
+    lines = [f"{p}: new in sodan's base" for p in want if p not in have]
     lines += [f"{p}: changed" for p in want if p in have and want[p] != have[p]]
-    lines += [f"{p}: not in Sodan's base, removed" for p in have if p not in want]
+    lines += [f"{p}: not in sodan's base, removed" for p in have if p not in want]
     return lines
 
 
@@ -109,7 +109,7 @@ def replace_copy(source: Path, copy: Path) -> None:
 
 
 class SystemBase:
-    """Sodan's base in ~/.sodan/base, the same as the plugin's, connected read-only as `sodan` and checked."""
+    """sodan's base in ~/.sodan/base, the same as the plugin's, connected read-only as `sodan` and checked."""
 
     name = "system-base"
 
@@ -129,8 +129,8 @@ class SystemBase:
 
     def elsewhere(self, root: str) -> str:
         return (
-            f"A base named sodan is already connected, from {root}, so Sodan cannot connect its own base under that name. "
-            "If it is an old copy of Sodan's base, disconnect it (kbdd disconnect sodan) and run setup again; "
+            f"A base named sodan is already connected, from {root}, so sodan cannot connect its own base under that name. "
+            "If it is an old copy of sodan's base, disconnect it (kbdd disconnect sodan) and run setup again; "
             "if it is a base of your own, connect it under another name."
         )
 
@@ -138,7 +138,7 @@ class SystemBase:
         copy = self.copy(ctx)
         state = self.connection(ctx)
         if state not in ("unknown", "absent", "read-only", "read-write"):
-            summary = f"A base named sodan is already connected from {state}; Sodan's base cannot be connected"
+            summary = f"A base named sodan is already connected from {state}; sodan's base cannot be connected"
             return Change(self.name, summary, [self.elsewhere(state)])
         made = copy.exists()
         changed = differences(ctx.plugin / "base", copy) if made else []
@@ -150,16 +150,16 @@ class SystemBase:
         if made and not changed and connect is None:
             return None
         if not made:
-            summary = f"Copy Sodan's base to {shown(ctx, copy)} and {connect}"
-            details = ["Sodan's rules and the decision type. You and your agent read it; Sodan's updates replace it; nothing writes into it."]
+            summary = f"Copy sodan's base to {shown(ctx, copy)} and {connect}"
+            details = ["sodan's rules and the decision type. You and your agent read it; sodan's updates replace it; nothing writes into it."]
         elif changed:
-            summary = f"Refresh Sodan's base in {shown(ctx, copy)}" + (f" and {connect}" if connect else "")
+            summary = f"Refresh sodan's base in {shown(ctx, copy)}" + (f" and {connect}" if connect else "")
             details = [
                 *changed,
-                "The copy is Sodan's: an update replaces it whole, and an edit made in it is lost. Your own notes belong in your own base.",
+                "The copy is sodan's: an update replaces it whole, and an edit made in it is lost. Your own notes belong in your own base.",
             ]
         else:
-            summary = f"Sodan's base in {shown(ctx, copy)}: {connect}"
+            summary = f"sodan's base in {shown(ctx, copy)}: {connect}"
             details = []
         return Change(self.name, summary, details)
 
@@ -173,7 +173,7 @@ class SystemBase:
             # no page, and kbdd refuses to build a base connected read-only. `kbdd check` below proves the copy is fresh.
             replace_copy(ctx.plugin / "base", copy)
         if state == "read-write":
-            kbdd(ctx, "disconnect", SYSTEM)  # only this copy, connected by an earlier Sodan or by hand: a mode is changed by reconnecting
+            kbdd(ctx, "disconnect", SYSTEM)  # only this copy, connected by an earlier sodan or by hand: a mode is changed by reconnecting
         if state != "read-only":
             kbdd(ctx, "connect", str(copy), "--read-only", "--as", SYSTEM)
         kbdd(ctx, "check", SYSTEM)
@@ -210,7 +210,7 @@ class StarterBase:
         folder = answers.starter_folder
         found = []
         if folder.exists() and (not folder.is_dir() or any(child.name != FINDER for child in folder.iterdir())):
-            found.append(f"The folder {shown(ctx, folder)} is not empty; Sodan writes only into a new or empty folder. Choose another folder.")
+            found.append(f"The folder {shown(ctx, folder)} is not empty; sodan writes only into a new or empty folder. Choose another folder.")
         if bases is not None and any(b["name"] == answers.starter_name for b in bases):
             found.append(f"A base named {answers.starter_name} is already connected. Choose another name.")
         try:
@@ -238,8 +238,8 @@ class StarterBase:
             f"Make your own base, {answers.starter_name}, in {shown(ctx, answers.starter_folder)}",
             [
                 f"Language of your notes: {answers.language}.",
-                "It holds your profile and your decisions. It is yours: no update of Sodan touches it.",
-                f"Sodan makes it a git repository with a first commit and connects it as {answers.starter_name}.",
+                "It holds your profile and your decisions. It is yours: no update of sodan touches it.",
+                f"sodan makes it a git repository with a first commit and connects it as {answers.starter_name}.",
             ],
         )
 

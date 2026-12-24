@@ -25,7 +25,7 @@ def home(tmp_path, monkeypatch):
 
 @pytest.fixture
 def sodan_data(home):
-    """Sodan's own folder, where the session files live; not made here, because the hooks make it."""
+    """sodan's own folder, where the session files live; not made here, because the hooks make it."""
     return home / ".sodan"
 
 

@@ -1,13 +1,13 @@
 # What this base says about itself.
 #
-# Sodan's system base: the rules and types that every user of Sodan reads. It
+# sodan's system base: the rules and types that every user of sodan reads. It
 # ships inside the plugin, and setup connects a copy of it read-only, so an
 # update replaces it whole and never meets an edit. A user's own record lives in
 # the user's own bases, never here.
 
 name: sodan
 
-# Sodan's machinery is written in plain technical English; a user's own record is
+# sodan's machinery is written in plain technical English; a user's own record is
 # stored in the language the user approved it in.
 language: en
 

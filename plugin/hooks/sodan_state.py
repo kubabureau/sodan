@@ -1,7 +1,7 @@
 """The sodan plugin's state on disk: one folder per Claude Code session, holding its decision file and its metadata.
 
 Hooks and the plugin's scripts share this module. It uses the standard library only and never calls a model.
-The files are in Sodan's own folder, ~/.sodan, because Claude Code deletes the folder it keeps for a plugin when the plugin or its
+The files are in sodan's own folder, ~/.sodan, because Claude Code deletes the folder it keeps for a plugin when the plugin or its
 marketplace is removed, and with it every decision not yet written. Layout:
 
     sessions/<session-id>/decisions.jsonl   one JSON object per decision, lesson or open question

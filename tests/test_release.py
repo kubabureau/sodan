@@ -1,7 +1,7 @@
 """A release names one version everywhere: the top section of CHANGELOG.md, the plugin's manifest and the package.
 
 Claude Code updates an installed plugin only when the manifest's version changes, so a release that forgets the
-manifest never reaches the people who installed Sodan. Starting a release with its CHANGELOG section turns this red.
+manifest never reaches the people who installed sodan. Starting a release with its CHANGELOG section turns this red.
 """
 
 import json

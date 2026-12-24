@@ -1,4 +1,4 @@
-"""Every side effect of Sodan's setup: processes, kbdd's MCP, downloads, the home folder and the platform, behind one object.
+"""Every side effect of sodan's setup: processes, kbdd's MCP, downloads, the home folder and the platform, behind one object.
 
 Setup's steps reach the machine only through `Machine`, so the tests run every step against a fake (tests/plugin/setup/fake_machine.py)
 with a temporary home, and no test starts a real installer or opens the network. Files under `home` are the steps' own business.

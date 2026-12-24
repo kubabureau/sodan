@@ -223,7 +223,7 @@ def test_no_kbdd_plans_the_install_without_a_changelog(tmp_path):
 
 
 def sodan_node(machine: FakeMachine) -> Path:
-    """Sodan's own Node under the fake home: `node --version` answers, and npm sits beside it."""
+    """sodan's own Node under the fake home: `node --version` answers, and npm sits beside it."""
     bin_dir = machine.home / ".sodan" / "runtime" / "node" / "bin"
     bin_dir.mkdir(parents=True)
     (bin_dir / "node").write_text("")
@@ -342,7 +342,7 @@ def test_an_npm_that_does_not_run_is_not_called_missing(tmp_path, failure):
 
 
 def test_without_a_fit_node_the_plan_asks_for_no_npm(tmp_path):
-    # The Node step comes first: Sodan's own Node brings npm, and a Node the user installs is checked by the next plan.
+    # The Node step comes first: sodan's own Node brings npm, and a Node the user installs is checked by the next plan.
     machine = FakeMachine(tmp_path)
     change = Kbdd(PIN).check(context(machine))
     assert change is not None and change.summary == "Install kbdd 0.5.0"
@@ -386,7 +386,7 @@ def test_version_not_on_npm_fails_plainly(tmp_path, not_found):
     machine.on([str(bin_dir / "npm")], done(returncode=1, stderr=not_found))
     with pytest.raises(StepFailed) as failure:
         Kbdd(PIN).apply(context(machine))
-    assert str(failure.value) == (f"npm has no @kubabureau/kbdd {PIN}. Sodan's pin of kbdd is wrong: update the Sodan plugin, then run setup again.")
+    assert str(failure.value) == (f"npm has no @kubabureau/kbdd {PIN}. sodan's pin of kbdd is wrong: update the sodan plugin, then run setup again.")
 
 
 def test_other_npm_failure_shows_npms_last_line(tmp_path):

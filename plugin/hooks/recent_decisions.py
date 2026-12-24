@@ -61,12 +61,12 @@ def recent(kbdd: KbddClient, cwd: Path, today: date | None = None, days: int = D
 def render(bases: list[str], decisions: list[Decision], limit: int = MAX_LINES) -> list[str]:
     """The lines the session start prints."""
     if not bases:
-        return ["Sodan: this folder is in no kbdd base, so no recent decisions are shown."]
+        return ["sodan: this folder is in no kbdd base, so no recent decisions are shown."]
     where = ", ".join(bases)
     if not decisions:
-        return [f"Sodan: no decisions in the last {DAYS} days in {where}."]
-    lines = [f"Sodan: decisions of the last {DAYS} days in {where}. Read the ones on your subject before you advise on it:"]
+        return [f"sodan: no decisions in the last {DAYS} days in {where}."]
+    lines = [f"sodan: decisions of the last {DAYS} days in {where}. Read the ones on your subject before you advise on it:"]
     lines += [f"  {d.date}  {d.base}  {d.title}  ({d.path})" for d in decisions[:limit]]
     if len(decisions) > limit:
-        lines.append(f"Sodan: {len(decisions) - limit} more; /sodan:journal lists them.")
+        lines.append(f"sodan: {len(decisions) - limit} more; /sodan:journal lists them.")
     return lines

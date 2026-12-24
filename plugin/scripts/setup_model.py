@@ -1,4 +1,4 @@
-"""The words of Sodan's setup: a step, the change it would make, the context it runs in, and the user's answers.
+"""The words of sodan's setup: a step, the change it would make, the context it runs in, and the user's answers.
 
 They live apart from setup.py, which lists the steps and runs them, so each step's module can use them without importing setup.py.
 setup.py gives the same names again, so `setup.Change` and `setup_model.Change` are one class.
@@ -34,7 +34,7 @@ class Answers:
     starter_folder: Path
     starter_name: str = "me"
     language: str = "en"
-    words: Path | None = None  # a JSON file with the starter base's headings and README in a language Sodan has no words for
+    words: Path | None = None  # a JSON file with the starter base's headings and README in a language sodan has no words for
 
 
 @dataclass
@@ -54,7 +54,7 @@ class Context:
         if self.kbdd is None:
             raise StepFailed("kbdd is not installed yet; run setup again from the start.")
         if self.kbdd_outdated:
-            raise StepFailed("kbdd is older than Sodan needs and was not updated; run setup again from the start.")
+            raise StepFailed("kbdd is older than sodan needs and was not updated; run setup again from the start.")
         return self.machine.run([*self.kbdd, *args], env=self.kbdd_env or None, timeout=timeout)
 
 

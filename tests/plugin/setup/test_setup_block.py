@@ -12,14 +12,14 @@ from setup_model import Answers, Context, StepFailed
 from .fake_machine import FakeMachine
 
 PLUGIN = Path(__file__).resolve().parents[3] / "plugin"
-BLOCK = f"{BEGIN}\n## Sodan\n\nnew rule\n{END}\n"
-OLD_BLOCK = f"{BEGIN}\n## Sodan\n\nold rule\n{END}\n"
+BLOCK = f"{BEGIN}\n## sodan\n\nnew rule\n{END}\n"
+OLD_BLOCK = f"{BEGIN}\n## sodan\n\nold rule\n{END}\n"
 
 
 def test_block_text_is_the_rules_fenced_block_between_the_markers():
     block = block_text(PLUGIN)
     lines = block.splitlines()
-    assert (lines[0], lines[1], lines[-1]) == (BEGIN, "## Sodan", END)
+    assert (lines[0], lines[1], lines[-1]) == (BEGIN, "## sodan", END)
     assert block.endswith(f"{END}\n")
     assert "```" not in block
 
@@ -72,7 +72,7 @@ def test_step_plans_the_added_lines_and_writes_the_block(tmp_path):
     ctx = context(tmp_path)
     change = ManagedBlock().check(ctx)
     assert change is not None and "~/.claude/CLAUDE.md" in change.summary
-    assert "+ ## Sodan" in change.details
+    assert "+ ## sodan" in change.details
     ManagedBlock().apply(ctx)
     assert claude_md(tmp_path).read_text() == block_text(PLUGIN)
     assert ManagedBlock().check(ctx) is None
@@ -81,10 +81,10 @@ def test_step_plans_the_added_lines_and_writes_the_block(tmp_path):
 def test_step_shows_what_an_update_removes_and_adds(tmp_path):
     path = claude_md(tmp_path)
     path.parent.mkdir()
-    path.write_text("mine\n\n" + block_text(PLUGIN).replace("## Sodan", "## Sodan, old"))
+    path.write_text("mine\n\n" + block_text(PLUGIN).replace("## sodan", "## sodan, old"))
     change = ManagedBlock().check(context(tmp_path))
     assert change is not None and change.summary.startswith("Update")
-    assert change.details[:2] == ["- ## Sodan, old", "+ ## Sodan"]
+    assert change.details[:2] == ["- ## sodan, old", "+ ## sodan"]
 
 
 def test_step_keeps_the_files_mode_and_writes_through_a_link(tmp_path):

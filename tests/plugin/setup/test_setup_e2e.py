@@ -1,4 +1,4 @@
-"""The whole setup on a fresh home folder with this machine's real kbdd: apply, then a second plan says "Sodan is set up".
+"""The whole setup on a fresh home folder with this machine's real kbdd: apply, then a second plan says "sodan is set up".
 
 It needs what the steps cannot fake here: git, a Node fit for kbdd, and kbdd at the pin on PATH; without them it is skipped.
 The home folder is tmp_path and KBDD_HOME a temporary folder (conftest.py), so the real home and the real registry stay untouched.
@@ -31,7 +31,7 @@ def test_apply_then_plan_says_sodan_is_set_up(tmp_path, capsys):
     assert setup.main(["apply", "--language", "ru"], machine=machine) == 0, capsys.readouterr().out
     capsys.readouterr()
     assert setup.main(["plan"], machine=machine) == 0
-    assert capsys.readouterr().out.strip() == "Sodan is set up"
+    assert capsys.readouterr().out.strip() == "sodan is set up"
 
     bases = {b["name"]: b for b in json.loads(subprocess.run(["kbdd", "bases", "--json"], capture_output=True, text=True).stdout)["bases"]}
     assert bases["sodan"]["read_only"] is True and "me" in bases

@@ -1,18 +1,18 @@
 ---
 name: interview
-description: Use after Sodan's setup offers the first-day interview, when the user runs /sodan:interview, or asks to be interviewed so the advisor knows them. A short conversation, one question at a time, that fills the profile of the user's base and records a past decision; each note is shown first and written only at the user's "yes".
+description: Use after sodan's setup offers the first-day interview, when the user runs /sodan:interview, or asks to be interviewed so the advisor knows them. A short conversation, one question at a time, that fills the profile of the user's base and records a past decision; each note is shown first and written only at the user's "yes".
 ---
 
 # The first-day interview
 
-This interview gives the advisor what its advice stands on: who the user is, what the user wants, what limits the user, what matters to the user, and one decision from the past. It is short. The user leaves with a profile in their own base and sees how Sodan works: a note is proposed, and it is written only at the user's "yes".
+This interview gives the advisor what its advice stands on: who the user is, what the user wants, what limits the user, what matters to the user, and one decision from the past. It is short. The user leaves with a profile in their own base and sees how sodan works: a note is proposed, and it is written only at the user's "yes".
 
-The session start printed `Sodan session: <id>`, `Sodan plugin: <folder>` and `Sodan data: <folder>`. Below, `<plugin>`, `<data>` and `<id>` are those values. When those lines are missing (the hooks did not run), follow "Without the session start" at the end.
+The session start printed `sodan session: <id>`, `sodan plugin: <folder>` and `sodan data: <folder>`. Below, `<plugin>`, `<data>` and `<id>` are those values. When those lines are missing (the hooks did not run), follow "Without the session start" at the end.
 
 ## 1. Find the base
 
 1. Call kbdd's `bases`. If kbdd does not answer, say "kbdd is not reachable: the memory is missing" and stop. Do not interview without a place to write.
-2. Keep the bases that are not `read_only`. For each, call kbdd's `vocabulary`, and keep those that declare both the types `about` and `decision`. None: say that Sodan's setup makes such a base, and stop. More than one: ask the user which one holds their profile.
+2. Keep the bases that are not `read_only`. For each, call kbdd's `vocabulary`, and keep those that declare both the types `about` and `decision`. None: say that sodan's setup makes such a base, and stop. More than one: ask the user which one holds their profile.
 3. Read the headings of the base's sections:
 
    ```bash
@@ -128,4 +128,4 @@ When the session start's lines are missing, the session has no decision file. Th
 - Find the plugin folder from this skill's own folder (two levels up) and use it for `sections.py`.
 - Write each accepted `about` note with `save_note`, as above, and skip its entry in the decision file.
 - Write the past decision yourself with `save_note`, at `decisions/<today>-<slug>.md`, with front matter `type: decision`, `status: accepted`, `updated` and `source`, and the four sections under the headings `sections.py` gives for `decision`.
-- At the end, tell the user plainly that the notes are written in the base but not committed to its history, and that running wrap-up in a session with Sodan's hooks, or `git commit` in the base, records them.
+- At the end, tell the user plainly that the notes are written in the base but not committed to its history, and that running wrap-up in a session with sodan's hooks, or `git commit` in the base, records them.

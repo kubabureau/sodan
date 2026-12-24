@@ -1,6 +1,6 @@
 # What this base knows about itself.
 #
-# The knowledge of Sodan's own code: what ships with it, for the people and
+# The knowledge of sodan's own code: what ships with it, for the people and
 # agents who change it. The system base the plugin ships is `sodan`; this one
 # has its own name, so both can be connected on one machine.
 
@@ -15,7 +15,7 @@ types:
   - id: architecture
     label: Architecture
   # One architecture decision: what was decided, why, and what was weighed. The
-  # Sodan journal lists these with the decisions of every base.
+  # sodan journal lists these with the decisions of every base.
   - id: adr
     label: Decisions
   # Entry points: the README.

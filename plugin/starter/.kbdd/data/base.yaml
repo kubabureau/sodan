@@ -1,7 +1,7 @@
 # What this base says about itself.
 #
-# The user's own base: who the user is, and the user's decisions. Sodan's setup
-# made it from a template; from now on it is the user's, and no update of Sodan
+# The user's own base: who the user is, and the user's decisions. sodan's setup
+# made it from a template; from now on it is the user's, and no update of sodan
 # touches it.
 
 # How the base calls itself. Setup asks the user and may write another name.
@@ -16,7 +16,7 @@ types:
   - id: about
     label: About
   # One decision of the user: what was decided, why, the options rejected, and
-  # where it was decided. The type is described in Sodan's base, types/decision.md.
+  # where it was decided. The type is described in sodan's base, types/decision.md.
   - id: decision
     label: Decisions
   # Entry points: the README.
@@ -56,6 +56,6 @@ knowledge:
   - profile
   - decisions
 
-# Sodan's system base: a note here may link to a rule there.
+# sodan's system base: a note here may link to a rule there.
 bases:
   sodan: sodan
