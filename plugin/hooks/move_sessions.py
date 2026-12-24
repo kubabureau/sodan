@@ -1,4 +1,4 @@
-"""Moves the session files from the plugin's data folder, where they lived up to 0.3.0, to Sodan's own folder.
+"""Moves the session files from the plugin's data folder, where they lived up to 0.3.0, to sodan's own folder.
 
 Claude Code deletes the plugin's data folder when the plugin or its marketplace is removed. The old place becomes a link to the
 new one: a session that began before the update has the old path in its context and runs the old scripts, and through the link
@@ -20,7 +20,7 @@ FINDER_FILE = ".DS_Store"
 
 
 def move_sessions(plugin_data: Path) -> None:
-    """Move `<plugin_data>/sessions` into Sodan's folder and leave a link. An OSError leaves the rest for the next call."""
+    """Move `<plugin_data>/sessions` into sodan's folder and leave a link. An OSError leaves the rest for the next call."""
     old, new = plugin_data / "sessions", state.data_dir() / "sessions"
     if old.is_symlink():
         return

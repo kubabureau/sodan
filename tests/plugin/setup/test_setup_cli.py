@@ -66,7 +66,7 @@ def test_apply_rechecks_and_stops_at_first_failure(tmp_path, capsys):
 
 def test_done_machine_prints_set_up(tmp_path, capsys):
     code, out = run(tmp_path, capsys, [Toy("one", pending=False)], "plan")
-    assert (code, out.strip()) == (0, "Sodan is set up")
+    assert (code, out.strip()) == (0, "sodan is set up")
     code, out = run(tmp_path, capsys, [Toy("one", pending=False)], "plan", "--json")
     assert json.loads(out) == []
 
@@ -114,5 +114,5 @@ def test_a_check_that_fails_stops_the_plan_with_its_message(tmp_path, capsys):
 
 
 def test_steps_run_in_the_plans_order():
-    # The bases need kbdd; the starter base comes after Sodan's, because its declaration names `sodan` as a neighbour.
+    # The bases need kbdd; the starter base comes after sodan's, because its declaration names `sodan` as a neighbour.
     assert [step.name for step in setup.STEPS] == ["prerequisites", "node", "kbdd", "system-base", "starter-base", "managed-block"]

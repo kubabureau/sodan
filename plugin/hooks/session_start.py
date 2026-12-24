@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.9"
 # ///
-"""SessionStart hook: tells the session its Sodan id and rules, and offers the wrap-up of earlier sessions of this folder.
+"""SessionStart hook: tells the session its sodan id and rules, and offers the wrap-up of earlier sessions of this folder.
 
 Claude Code adds what this prints to the session's context. It never fails a session: on any error it prints nothing.
 """
@@ -41,10 +41,10 @@ def main() -> None:
     state.forget_sessions_without_log(exclude=session_id)
 
     plugin = Path(os.environ.get("CLAUDE_PLUGIN_ROOT", Path(__file__).resolve().parents[1]))
-    print(f"Sodan session: {session_id}")
-    print(f"Sodan plugin: {plugin}")
-    print(f"Sodan data: {state.data_dir()}")
-    print(f"Sodan rules: {plugin / 'base' / 'rules' / 'session.md'} (read them now; they hold for this whole session)")
+    print(f"sodan session: {session_id}")
+    print(f"sodan plugin: {plugin}")
+    print(f"sodan data: {state.data_dir()}")
+    print(f"sodan rules: {plugin / 'base' / 'rules' / 'session.md'} (read them now; they hold for this whole session)")
     if not_moved:
         print(not_moved)
 
@@ -52,15 +52,15 @@ def main() -> None:
     for s in same:
         when = s.started_at[:16].replace("T", " ")
         decisions = "decision" if s.unwritten == 1 else "decisions"
-        print(f"Sodan: the session {s.session_id} of {when} here ended with {s.unwritten} {decisions} not yet written. Offer its wrap-up.")
+        print(f"sodan: the session {s.session_id} of {when} here ended with {s.unwritten} {decisions} not yet written. Offer its wrap-up.")
     if others:
-        print(f"Sodan: {others} more in other folders.")
+        print(f"sodan: {others} more in other folders.")
 
     print_recent_decisions(Path(cwd))
 
 
 def move_from_plugin_data() -> str:
-    """Bring the session files of 0.3.0 and earlier to Sodan's folder; the line to print when that fails, else nothing."""
+    """Bring the session files of 0.3.0 and earlier to sodan's folder; the line to print when that fails, else nothing."""
     plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA")
     if not plugin_data:
         return ""
@@ -68,7 +68,7 @@ def move_from_plugin_data() -> str:
         move_sessions(Path(plugin_data))
     except Exception as e:
         return (
-            f"Sodan: the session files in {Path(plugin_data) / 'sessions'} could not be moved to {state.data_dir()} ({e}). "
+            f"sodan: the session files in {Path(plugin_data) / 'sessions'} could not be moved to {state.data_dir()} ({e}). "
             "Tell the user: decisions of earlier sessions may wait there. The next session start tries again."
         )
     return ""
@@ -80,7 +80,7 @@ def print_recent_decisions(cwd: Path) -> None:
         with KbddClient() as kbdd:
             bases, decisions = recent(kbdd, cwd)
     except KbddUnavailable as e:
-        print(f"Sodan: kbdd is not reachable ({e}), so the bases are out of reach: say so before you advise from memory.")
+        print(f"sodan: kbdd is not reachable ({e}), so the bases are out of reach: say so before you advise from memory.")
         return
     for line in render(bases, decisions):
         print(line)

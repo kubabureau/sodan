@@ -126,7 +126,7 @@ def test_a_link_lost_by_a_stopped_move_is_made_at_the_next_one(plugin_data, soda
 def test_the_start_moves_the_files_before_it_offers_a_wrap_up(plugin_data, tmp_path):
     old_session(plugin_data, "OLD", [entry("a")], cwd=str(tmp_path), started_at="2026-12-20T09:00:00+02:00", ended_at="2026-12-20T11:00:00+02:00")
     out = start(tmp_path)
-    offers = [line for line in out.stdout.splitlines() if line.startswith("Sodan: the session OLD of ")]
+    offers = [line for line in out.stdout.splitlines() if line.startswith("sodan: the session OLD of ")]
     assert len(offers) == 1 and "here ended with 1 decision not yet written." in offers[0]
 
 
@@ -146,7 +146,7 @@ def test_a_failed_move_is_said_and_does_not_stop_the_session(plugin_data, sodan_
     (sodan_data / "sessions").mkdir(parents=True)
     (sodan_data / "sessions" / "notes.txt").write_text("another")
     out = start(tmp_path)
-    assert out.stdout.startswith("Sodan session: NOW\n")
+    assert out.stdout.startswith("sodan session: NOW\n")
     said = [line for line in out.stdout.splitlines() if "could not be moved" in line]
     assert len(said) == 1 and str(old) in said[0]
     assert (old / "notes.txt").read_text() == "not a session"

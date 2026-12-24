@@ -5,9 +5,9 @@ description: Use at the end of a working session, when the user says "wrap up", 
 
 # Wrap-up
 
-This skill ends a session of Sodan. Its record is the session's decision file: the main session appended one entry at each "yes" of the user (see the session rules, `base/rules/session.md` in the plugin). Nothing is written to a base before the user answers in step 3.
+This skill ends a session of sodan. Its record is the session's decision file: the main session appended one entry at each "yes" of the user (see the session rules, `base/rules/session.md` in the plugin). Nothing is written to a base before the user answers in step 3.
 
-The session start printed four lines: `Sodan session: <id>`, `Sodan plugin: <folder>`, `Sodan data: <folder>`, `Sodan rules: …`. Below, `<plugin>` is the plugin folder, `<data>` the data folder and `<id>` the session id. Every command passes `--data`, so it uses the same files as the hooks. The decisions command is:
+The session start printed four lines: `sodan session: <id>`, `sodan plugin: <folder>`, `sodan data: <folder>`, `sodan rules: …`. Below, `<plugin>` is the plugin folder, `<data>` the data folder and `<id>` the session id. Every command passes `--data`, so it uses the same files as the hooks. The decisions command is:
 
 ```bash
 "<plugin>/scripts/decisions.py" list --data <data> --session <id> --unwritten
@@ -16,7 +16,7 @@ The session start printed four lines: `Sodan session: <id>`, `Sodan plugin: <fol
 
 ## 0. Which session
 
-The current one, or an earlier one of this folder that the session start offered; the offer names its id (`Sodan: the session <id> of <date> …`). An earlier session works from its decision file only; its decisions keep the date of the day they were taken, which is the `time` of each entry.
+The current one, or an earlier one of this folder that the session start offered; the offer names its id (`sodan: the session <id> of <date> …`). An earlier session works from its decision file only; its decisions keep the date of the day they were taken, which is the `time` of each entry.
 
 ## 1. Collect
 
@@ -103,7 +103,7 @@ For each base with accepted lines:
    <in the base's language: the session id and date, the user's words, and the section of the note it changed, when there is one; in an English base: Session <id> of <date>. The user: "<quote>". Changes: <section>.>
    ```
 
-   The whole note is in the base's language. In a base about the user (one that declares `about`), it is in the first person, in the forms the user uses of themselves, the source section included: it names the session as the user would ("My first-day interview with Sodan, <date>") and quotes the user's words. When the note supersedes another, set the old one to `status: superseded`, give it a section under the `<closed-by heading>` that links to the new one, and link back from the new one. Then run `kbdd check <worktree>`: it applies the same rules `save_note` would, and it must be green before the commit.
+   The whole note is in the base's language. In a base about the user (one that declares `about`), it is in the first person, in the forms the user uses of themselves, the source section included: it names the session as the user would ("My first-day interview with sodan, <date>") and quotes the user's words. When the note supersedes another, set the old one to `status: superseded`, give it a section under the `<closed-by heading>` that links to the new one, and link back from the new one. Then run `kbdd check <worktree>`: it applies the same rules `save_note` would, and it must be green before the commit.
 6. A lesson is an edit to the named note, made in the same worktree. A written note is copied into the worktree: from the base's own tree, at its `path` under the base's root (kbdd's `bases` gives the root), to the same place in the worktree. Copy it before `kbdd check`, so the check covers it too.
 7. Commit (`docs(decisions): <gist>`, or `docs(notes): <gist>` when the commit holds written notes and no decision), push the branch to the base's remote, open one PR with a checklist of the notes, remove the worktree. Then take each written note out of the base's own tree, because a copy left there blocks the `git pull` that brings the merged note: only when it is byte-identical to the pushed file (`cmp <own file> <(git -C <root> show <branch>:<path from the git root>)` is silent). An untracked file is deleted; a tracked one is put back to the version its branch holds (`git -C <root> restore -- <path>`). A file that differs has changed since it was copied: leave it, and say in the handover which file holds work that is not in the PR. Tell the user that the notes come back to the base with the first `git pull` after the PR is merged.
 8. Mark each written entry at once with `decisions.py mark --data <data> --where "<base> <PR url>"`, so a stopped wrap-up resumes and writes nothing twice; a written note gets the PR or the commit that holds it, as a decision does.
@@ -137,7 +137,7 @@ A work log tells the story of the work, which neither git nor the decision notes
 
 **When to offer it.** For the current session only: the decision file of an earlier one does not hold the story. The rule may name the subjects the log is for. When the session worked on none of them, do not offer an entry, and say so in one line in the summary, so a wrong guess is seen. When the user asks for a log entry, offer it whatever the subject.
 
-**The lines.** The `README.md` of the log folder says which lines an entry has, which of them Sodan drafts, which are the user's own, and the language. If the folder or its README is missing, or the README names no lines, skip the log and name the cause in the summary. Create neither the folder nor its README. Never fall back to lines of your own.
+**The lines.** The `README.md` of the log folder says which lines an entry has, which of them sodan drafts, which are the user's own, and the language. If the folder or its README is missing, or the README names no lines, skip the log and name the cause in the summary. Create neither the folder nor its README. Never fall back to lines of your own.
 
 **The draft.** Print it after the list of section 2, under the heading "Work log", in the log's language and in plain words:
 

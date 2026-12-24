@@ -1,8 +1,8 @@
-"""Setup's last step: Sodan's managed block in the user's ~/.claude/CLAUDE.md, between `<!-- advisor:begin -->` and `<!-- advisor:end -->`.
+"""Setup's last step: sodan's managed block in the user's ~/.claude/CLAUDE.md, between `<!-- advisor:begin -->` and `<!-- advisor:end -->`.
 
 The block's text is the fenced block of base/rules/global-claude-md.md in the system base, so the rules have one source. Setup rewrites
 only what lies between the markers; every other byte of the file is the user's and stays as it is. A file whose markers do not make
-exactly one block is refused, because guessing which lines are Sodan's could remove a line of the user's.
+exactly one block is refused, because guessing which lines are sodan's could remove a line of the user's.
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
@@ -31,7 +31,7 @@ def block_text(plugin: Path) -> str:
     rule = (plugin / SOURCE).read_text()
     match = re.search(r"^## The block\n.*?^```markdown\n(.*?)^```[ \t]*$", rule, re.MULTILINE | re.DOTALL)
     if match is None:
-        raise StepFailed(f"{SOURCE} in the plugin has no fenced block under `## The block`; the plugin is damaged. Reinstall Sodan.")
+        raise StepFailed(f"{SOURCE} in the plugin has no fenced block under `## The block`; the plugin is damaged. Reinstall sodan.")
     return f"{BEGIN}\n{match[1]}{END}\n"
 
 
@@ -56,7 +56,7 @@ def merge(existing: str | None, block: str) -> str:
         joint = "" if existing.endswith(eol * 2) else eol if existing.endswith(eol) else eol * 2
         return existing + joint + block
     if begins > 1 or ends > 1:
-        raise BlockError(f"{SHOWN} has Sodan's block markers more than once. Keep one {BEGIN} … {END} block, then run setup again.")
+        raise BlockError(f"{SHOWN} has sodan's block markers more than once. Keep one {BEGIN} … {END} block, then run setup again.")
     start, stop = existing.find(BEGIN), existing.find(END)
     if begins == 0 or stop < start:
         raise BlockError(f"{SHOWN} has {END} but no {BEGIN} before it. Add the missing marker or remove this one, then run setup again.")
@@ -103,7 +103,7 @@ def write_in_place(path: Path, text: str) -> None:
 
 
 class ManagedBlock:
-    """Sodan's rules for every session, also one that runs no Sodan skill, in the user's global CLAUDE.md."""
+    """sodan's rules for every session, also one that runs no sodan skill, in the user's global CLAUDE.md."""
 
     name = "managed-block"
 
@@ -117,13 +117,13 @@ class ManagedBlock:
         try:
             merged = merge(existing, block)
         except BlockError as e:
-            return Change(self.name, f"Sodan's block in {SHOWN} is broken; fix it by hand", [str(e)])
+            return Change(self.name, f"sodan's block in {SHOWN} is broken; fix it by hand", [str(e)])
         if merged == existing:
             return None
         before = old_block(existing)
         diff = difflib.unified_diff(before.splitlines(), block.splitlines(), lineterm="", n=0)
         details = [f"{line[0]} {line[1:]}".rstrip() for line in diff if line[:1] in "+-" and not line.startswith(("+++", "---"))]
-        verb = "Update Sodan's block in" if before else "Add Sodan's block to"
+        verb = "Update sodan's block in" if before else "Add sodan's block to"
         return Change(self.name, f"{verb} {SHOWN}; no other line of the file changes", details)
 
     def apply(self, ctx: Context) -> None:

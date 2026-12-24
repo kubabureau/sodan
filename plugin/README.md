@@ -1,6 +1,6 @@
 # sodan — the plugin
 
-This plugin holds the part of Sodan that lives inside Claude Code: the rules for the main session, the skills (setup, wrap-up, journal, panel, interview), the panel's role files, three hooks, and the declaration of kbdd's MCP server (`.mcp.json`), so every session with Sodan reaches the bases. kbdd itself is installed on its own, by setup.
+This plugin holds the part of sodan that lives inside Claude Code: the rules for the main session, the skills (setup, wrap-up, journal, panel, interview), the panel's role files, three hooks, and the declaration of kbdd's MCP server (`.mcp.json`), so every session with sodan reaches the bases. kbdd itself is installed on its own, by setup.
 
 Requires Claude Code 2.1.271 or later (role files use `omitClaudeMd`).
 
@@ -17,11 +17,11 @@ To work on the plugin from a local clone, start Claude Code with `claude --plugi
 
 ## Set up on a new machine
 
-After the plugin is installed, run `/sodan:setup` in Claude Code. Setup runs on macOS and Linux; Windows is not supported. The skill shows what setup would change (git and `python3`, which the user installs when they are missing, a Node fit for kbdd, kbdd at its pinned version, Sodan's base in `~/.sodan/base` connected read-only, the user's own base, by default in `~/Documents/Sodan/me`, or in `~/Sodan/me` when the home has no `Documents` folder, Sodan's lines in `~/.claude/CLAUDE.md`), asks only where and in which language to make the user's base, and changes the machine at the user's "yes". It can run any number of times; after a plugin update it shows what the update changes. Then restart Claude Code and run `/sodan:interview`. The script alone: `scripts/setup.py plan` and `scripts/setup.py apply`.
+After the plugin is installed, run `/sodan:setup` in Claude Code. Setup runs on macOS and Linux; Windows is not supported. The skill shows what setup would change (git and `python3`, which the user installs when they are missing, a Node fit for kbdd, kbdd at its pinned version, sodan's base in `~/.sodan/base` connected read-only, the user's own base, by default in `~/Documents/Sodan/me`, or in `~/Sodan/me` when the home has no `Documents` folder, sodan's lines in `~/.claude/CLAUDE.md`), asks only where and in which language to make the user's base, and changes the machine at the user's "yes". It can run any number of times; after a plugin update it shows what the update changes. Then restart Claude Code and run `/sodan:interview`. The script alone: `scripts/setup.py plan` and `scripts/setup.py apply`.
 
 ## How the rules reach the main session
 
-At every session start the `SessionStart` hook prints four lines into the session's context: the Sodan session id, the plugin's folder, the data folder, and the path of the session rules, [base/rules/session.md](base/rules/session.md), which the session is told to read. Then it lists the decisions of the last 7 days of the folder's bases (below). A skill cannot do this alone, because a skill loads only when it is called, and the rule "write each decision at the user's yes" must hold from the first message. Without hooks (a plain chat) the rules are not loaded, and the wrap-up skill still works from the conversation.
+At every session start the `SessionStart` hook prints four lines into the session's context: the sodan session id, the plugin's folder, the data folder, and the path of the session rules, [base/rules/session.md](base/rules/session.md), which the session is told to read. Then it lists the decisions of the last 7 days of the folder's bases (below). A skill cannot do this alone, because a skill loads only when it is called, and the rule "write each decision at the user's yes" must hold from the first message. Without hooks (a plain chat) the rules are not loaded, and the wrap-up skill still works from the conversation.
 
 ## The recent decisions at session start
 
@@ -48,17 +48,17 @@ One file per day, `YYYY-MM-DD.md`, in English. The lines of an entry:
 4. (mine) What I would tell a friend about it.
 ```
 
-Sodan drafts the lines marked `draft` from the session and asks whether you want to add your own; a plain "yes" to the draft skips it. If the folder or its lines are missing, wrap-up says so and creates nothing.
+sodan drafts the lines marked `draft` from the session and asks whether you want to add your own; a plain "yes" to the draft skips it. If the folder or its lines are missing, wrap-up says so and creates nothing.
 
 ## What is here
 
 | Path | What it does |
 | --- | --- |
-| `base/` | Sodan's system base `sodan`, a kbdd base that setup connects read-only: the session rules (`rules/session.md`: read the bases before you advise; record a decision at "yes"; suggest a panel), the rules for a note fit for retrieval, the source of the managed block of the global `CLAUDE.md`, and the decision type |
+| `base/` | sodan's system base `sodan`, a kbdd base that setup connects read-only: the session rules (`rules/session.md`: read the bases before you advise; record a decision at "yes"; suggest a panel), the rules for a note fit for retrieval, the source of the managed block of the global `CLAUDE.md`, and the decision type |
 | `starter/` | The template of a new user's first base, `me`: the types `about`, `decision` and `index`, with `sodan` as a neighbour; setup makes the user's base from it in the user's language (`scripts/starter_base.py`, the words in `starter/languages/`) |
 | `.mcp.json` | Declares kbdd's MCP server (`kbdd mcp`); Claude Code names its tools `mcp__plugin_sodan_kbdd__*` |
 | `hooks/` | `SessionStart`, `SessionEnd`, `SubagentStop`; `sodan_state.py`, the state they share; `recent_decisions.py`, the session start's list |
-| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what Sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
+| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
 | `skills/` | `setup`, `wrap-up`, `journal`, `panel`, `interview` (the first-day interview that fills the profile of a user's base) |
 | `agents/` | the panel's role files |
 

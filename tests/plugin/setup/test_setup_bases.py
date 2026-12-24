@@ -1,4 +1,4 @@
-"""Setup's two base steps: Sodan's system base copied and connected read-only, and the user's starter base made only when needed.
+"""Setup's two base steps: sodan's system base copied and connected read-only, and the user's starter base made only when needed.
 
 Most tests run against the fake machine with a small fake of kbdd's registry; the last one runs the real kbdd with a temporary KBDD_HOME.
 """
@@ -267,7 +267,7 @@ def test_starter_is_made_committed_connected_and_checked(machine, plugin, kbdd):
         [*git, "init", "-q"],
         [*git, "add", "-A", "--", ".", ":(exclude).DS_Store"],  # no `kbdd build`: the template has nothing to build, and `kbdd check` below proves it
         [*git, "config", "user.email"],
-        [*git, "commit", "-q", "-m", "Sodan: the starter base"],
+        [*git, "commit", "-q", "-m", "sodan: the starter base"],
         ["kbdd", "connect", str(folder), "--as", "me"],
         ["kbdd", "check", "me"],
     ]

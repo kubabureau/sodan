@@ -29,7 +29,7 @@ def test_apply_runs_only_after_the_users_yes():
 
 
 def test_a_failure_is_never_fixed_by_hand():
-    """A model that "helps" by connecting, disconnecting or deleting could break a base that is not Sodan's."""
+    """A model that "helps" by connecting, disconnecting or deleting could break a base that is not sodan's."""
     talk = section("How to talk")
     assert "never try to fix it with commands of your own" in talk
     for move in ("`kbdd connect`", "`kbdd disconnect`", "`~/.claude/CLAUDE.md` by hand", "delete or move folders"):
@@ -37,9 +37,9 @@ def test_a_failure_is_never_fixed_by_hand():
 
 
 def test_the_plugin_folder_is_found_on_a_first_install():
-    """On the first install the session start has not run, so there is no `Sodan plugin:` line to read."""
+    """On the first install the session start has not run, so there is no `sodan plugin:` line to read."""
     where = section("Where the plugin is")
-    assert "`Sodan plugin: <folder>`" in where
+    assert "`sodan plugin: <folder>`" in where
     assert "two levels up from this skill's own folder" in where
 
 
@@ -56,7 +56,7 @@ def test_the_skill_names_no_one_system_as_the_users_computer():
 def test_a_python_older_than_the_floor_is_the_users_to_replace():
     """setup.py refuses a python3 older than 3.9 in its first lines, and one older than 3.6 cannot even read it."""
     start = section("Where the plugin is")
-    assert '"Sodan needs Python 3.9 or newer"' in start  # the script's own words, so the model knows the answer when it sees it
+    assert '"sodan needs Python 3.9 or newer"' in start  # the script's own words, so the model knows the answer when it sees it
     assert "`SyntaxError`" in start and "`python3 --version`" in start
     assert "the user runs them" in start
     assert "Never replace the system's own `python3`" in start
@@ -119,6 +119,6 @@ def test_a_warning_in_the_details_is_shown_before_the_yes():
 def test_the_end_confirms_restarts_and_offers_the_interview():
     end = section("6. Confirm and finish")
     assert '"<plugin>/scripts/setup.py" plan` (without `--json`)' in end
-    assert "`Sodan is set up`" in end
+    assert "`sodan is set up`" in end
     assert "Restart Claude Code" in end
     assert "`/sodan:interview`" in end

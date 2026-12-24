@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepares one interview run: a fresh starter base in a test registry, and a Sodan session of its own, with its decision file.
+"""Prepares one interview run: a fresh starter base in a test registry, and a sodan session of its own, with its decision file.
 
 prepare.py --run DIR --language CODE      makes DIR/base, DIR/kbdd-home, DIR/plugin-data; prints the values the interviewer uses
 
@@ -50,9 +50,9 @@ def main(argv: list[str]) -> int:
     state.use_data_dir(str(data))
     state.write_meta(session, cwd=str(run), transcript_path=None, started_at=state.now(), ended_at=None)
     print(f"KBDD_HOME={home}")
-    print(f"Sodan session: {session}")
-    print(f"Sodan plugin: {PLUGIN}")
-    print(f"Sodan data: {data}")
+    print(f"sodan session: {session}")
+    print(f"sodan plugin: {PLUGIN}")
+    print(f"sodan data: {data}")
     print(f"base: me at {base}")
     return 0
 

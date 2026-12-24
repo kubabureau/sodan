@@ -5,7 +5,7 @@ updated: 2026-12-19
 
 # Notes fit for retrieval
 
-An agent finds a note by search and often reads one section of it, not the whole note. These rules make each section useful on its own. They hold in every base of the user that Sodan writes to.
+An agent finds a note by search and often reads one section of it, not the whole note. These rules make each section useful on its own. They hold in every base of the user that sodan writes to.
 
 ## One note, one subject
 
@@ -29,7 +29,7 @@ A note that is replaced is not deleted while other notes cite it. It gets `statu
 
 ## The language of the base
 
-A note is written in the language its base declares in `language:`. A user's own record is stored in the language the user approved it in; Sodan's own rules are in English. The agent translates in its replies, and never writes a translation back into a note.
+A note is written in the language its base declares in `language:`. A user's own record is stored in the language the user approved it in; sodan's own rules are in English. The agent translates in its replies, and never writes a translation back into a note.
 
 ## The user's words
 

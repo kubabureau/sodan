@@ -27,7 +27,7 @@ def test_start_hook_then_decisions_run_by_their_shebang(tmp_path):
     hook_input = {"session_id": "S1", "cwd": str(tmp_path), "transcript_path": str(tmp_path / "log.jsonl")}
     env_extra = {"CLAUDE_PLUGIN_DATA": str(data)}
     start = run_file(PLUGIN / "hooks" / "session_start.py", home=tmp_path, stdin=json.dumps(hook_input), env_extra=env_extra)
-    assert "Sodan session: S1" in start.stdout, start.stderr
+    assert "sodan session: S1" in start.stdout, start.stderr
 
     script = PLUGIN / "scripts" / "decisions.py"
     entry = {"kind": "decision", "title": "t", "base": "me", "words": "it's fine"}
@@ -49,7 +49,7 @@ def test_the_start_hook_runs_in_a_home_and_a_registry_of_the_test(tmp_path):
     hook_input = {"session_id": "S1", "cwd": str(tmp_path), "transcript_path": str(tmp_path / "log.jsonl")}
     env_extra = {"CLAUDE_PLUGIN_DATA": str(tmp_path / "plugin-data")}
     start = run_file(PLUGIN / "hooks" / "session_start.py", home=home, stdin=json.dumps(hook_input), env_extra=env_extra)
-    assert "Sodan session: S1" in start.stdout, start.stderr
+    assert "sodan session: S1" in start.stdout, start.stderr
     assert seen.exists(), "the hook did not look for kbdd in the test's home"
     assert seen.read_text().strip() == f"{home}|{home / '.kbdd'}"
 
@@ -74,7 +74,7 @@ def test_mcp_launcher_runs_by_its_shebang(tmp_path):
     # An empty home and the system PATH: no kbdd anywhere, so the launcher must say so, on the system's python3.
     result = run_file(PLUGIN / "scripts" / "kbdd_mcp.py", home=tmp_path)
     assert result.returncode == 1
-    assert "Sodan's setup" in result.stderr
+    assert "sodan's setup" in result.stderr
 
 
 def test_setup_runs_by_its_shebang(tmp_path):

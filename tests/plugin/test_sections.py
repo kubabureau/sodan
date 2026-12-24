@@ -57,7 +57,7 @@ def test_a_demand_without_id_falls_back_by_english_heading():
     undeclared = {"required": [demand("Reason", "decision", id_=None)]}
     assert headings(older, "decision")["reason"] == "Reason"
     assert headings(undeclared, "decision")["reason"] == "Reason"
-    # A type Sodan writes no sections for: the base's own demand is all that names the id, so the default cannot stand in.
+    # A type sodan writes no sections for: the base's own demand is all that names the id, so the default cannot stand in.
     adr = {"required": [demand("Source", "adr", with_id=False)]}
     assert headings(adr, "adr") == {"source": "Source", "closed-by": "Closed by"}
 

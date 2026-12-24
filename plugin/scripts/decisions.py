@@ -30,7 +30,7 @@ KINDS = {"decision", "lesson", "question", "note"}
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="decisions.py")
-    # --data: the folder the session start printed as "Sodan data:"; without it, ~/.sodan.
+    # --data: the folder the session start printed as "sodan data:"; without it, ~/.sodan.
     data = argparse.ArgumentParser(add_help=False)
     data.add_argument("--data")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -51,7 +51,7 @@ def main(argv: list[str]) -> int:
         # The session-start hook writes every session's metadata. Without it the id is mistyped, and an entry
         # written there would never be offered for a wrap-up: refuse it loudly instead of losing it.
         if not (state.session_dir(args.session) / state.META).exists():
-            print(f"unknown session {args.session}: use the id the session start printed as 'Sodan session:'", file=sys.stderr)
+            print(f"unknown session {args.session}: use the id the session start printed as 'sodan session:'", file=sys.stderr)
             return 2
         # "-" reads the entry from stdin: a heredoc with a quoted marker keeps apostrophes and $ out of the shell.
         text = sys.stdin.read() if args.entry == "-" else args.entry

@@ -1,8 +1,12 @@
 # Changelog
 
-Every release of Sodan has a section here, newest first. The version in a section heading is the version of the plugin's manifest and of `pyproject.toml`; a test keeps the three equal.
+Every release of sodan has a section here, newest first. The version in a section heading is the version of the plugin's manifest and of `pyproject.toml`; a test keeps the three equal.
 
 ## [Unreleased]
+
+## [0.5.1] - 2026-12-24
+
+- The name is written `sodan`, in lowercase, everywhere: in the documentation, in the lines the plugin prints and in its block of `~/.claude/CLAUDE.md`, which `/sodan:setup` updates. Nothing else changes; the folder `~/Documents/Sodan` keeps its name.
 
 ## [0.5.0] - 2026-12-23
 

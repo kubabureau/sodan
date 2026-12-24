@@ -76,7 +76,7 @@ def test_the_plugin_names_no_python_runner():
 
 
 def test_the_plugin_declares_kbdd_as_a_local_mcp_server():
-    """Every session with Sodan reaches the bases, whether or not its project configured kbdd.
+    """Every session with sodan reaches the bases, whether or not its project configured kbdd.
 
     The server is the plugin's launcher, which finds kbdd on PATH or under ~/.sodan/runtime, where setup may have installed it."""
     servers = json.loads((PLUGIN / ".mcp.json").read_text())["mcpServers"]
@@ -96,7 +96,7 @@ def test_a_role_that_names_a_kbdd_tool_names_it_under_both_prefixes():
 
 
 def test_the_plugin_cites_no_numbered_adr():
-    """Sodan's ADRs are named by date and subject, so a number is another project's ADR, which a reader of this repository cannot
+    """sodan's ADRs are named by date and subject, so a number is another project's ADR, which a reader of this repository cannot
     look up from here: a comment says its reason in words."""
     files = [p for p in PLUGIN.rglob("*") if p.is_file() and p.suffix in {".py", ".md", ".yaml", ".json"}]
     offenders = [f"{f.relative_to(PLUGIN)}:{n}" for f in files for n, line in enumerate(f.read_text().splitlines(), 1) if re.search(r"ADR-\d", line)]

@@ -29,12 +29,12 @@ def executable(path: Path, text: str) -> Path:
 
 
 def sodan_node(home: Path) -> Path:
-    """Sodan's own Node, as setup unpacks it: ~/.sodan/runtime/node/bin/node."""
+    """sodan's own Node, as setup unpacks it: ~/.sodan/runtime/node/bin/node."""
     return executable(home / ".sodan" / "runtime" / "node" / "bin" / "node", "#!/bin/sh\nexit 0\n")
 
 
 def sodan_kbdd(home: Path, with_node: bool = True) -> Path:
-    """kbdd in Sodan's own npm prefix that, like the real launcher, fails without `node` on PATH, then answers as the fake kbdd."""
+    """kbdd in sodan's own npm prefix that, like the real launcher, fails without `node` on PATH, then answers as the fake kbdd."""
     if with_node:
         sodan_node(home)
     launcher = f'#!/bin/sh\ncommand -v node >/dev/null || exit 3\nexec "{sys.executable}" "{FAKE}" "$@"\n'
@@ -42,7 +42,7 @@ def sodan_kbdd(home: Path, with_node: bool = True) -> Path:
 
 
 def test_kbdd_on_path_is_used_by_its_path(tmp_path):
-    # By its path, not its name: a PATH with Sodan's Node first must not find another kbdd than the one found here.
+    # By its path, not its name: a PATH with sodan's Node first must not find another kbdd than the one found here.
     assert kbdd_command.find(tmp_path, which=lambda name: "/usr/local/bin/kbdd") == (["/usr/local/bin/kbdd"], {})
 
 

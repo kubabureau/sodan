@@ -32,10 +32,10 @@ def test_add_prints_index(session):
 
 def test_list_unwritten_after_mark(session):
     run("add", "--session", "s1", "--json", json.dumps(ENTRY))
-    run("add", "--session", "s1", "--json", json.dumps({**ENTRY, "title": "Sodan"}))
+    run("add", "--session", "s1", "--json", json.dumps({**ENTRY, "title": "sodan"}))
     assert run("mark", "--session", "s1", "--index", "0", "--where", "team-notes PR-7").returncode == 0
     lines = [json.loads(line) for line in run("list", "--session", "s1", "--unwritten").stdout.splitlines()]
-    assert [(e["index"], e["title"]) for e in lines] == [(1, "Sodan")]
+    assert [(e["index"], e["title"]) for e in lines] == [(1, "sodan")]
 
 
 def test_add_rejects_unknown_kind(session):
@@ -83,7 +83,7 @@ def test_add_refuses_a_session_the_start_hook_never_saw(session):
 
 def test_mark_refuses_a_negative_index(session):
     run("add", "--session", "s1", "--json", json.dumps(ENTRY))
-    run("add", "--session", "s1", "--json", json.dumps({**ENTRY, "title": "Sodan"}))
+    run("add", "--session", "s1", "--json", json.dumps({**ENTRY, "title": "sodan"}))
     result = run("mark", "--session", "s1", "--index", "-1", "--where", "dropped")
     assert result.returncode == 2
     assert "no entry -1" in result.stderr

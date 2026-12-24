@@ -101,7 +101,7 @@ def test_russian_starter_has_russian_headings_labels_and_readme(tmp_path):
     assert {t["id"]: t["label"] for t in base["types"]} == {"about": "Обо мне", "decision": "Решения", "index": "Оглавления"}
     readme = (target / "README.md").read_text()
     assert readme.startswith("# Обо мне\n")
-    assert not re.search(r"[A-Za-z]{4,}", re.sub(r"`[^`]*`|Sodan", "", readme)), "the README is Russian, except paths and the name"
+    assert not re.search(r"[A-Za-z]{4,}", re.sub(r"`[^`]*`|sodan", "", readme)), "the README is Russian, except paths and the name"
 
 
 def test_the_made_declaration_keeps_its_comments(tmp_path):

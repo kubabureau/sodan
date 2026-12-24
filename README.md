@@ -1,10 +1,10 @@
-# Sodan
+# sodan
 
 [![CI](https://github.com/kubabureau/sodan/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/kubabureau/sodan/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.
+sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.
 
-The name is the Japanese word *sōdan* (相談), "consultation": talking a matter over with someone before you decide. Sōdan is written Sodan, without the macron, in the plugin's name, the commands and the rest of this page.
+The name is the Japanese word *sōdan* (相談), "consultation": talking a matter over with someone before you decide. The plugin writes it `sodan`, without the macron and in lowercase, at the start of a sentence too.
 
 It brings a way of working with an agent: rules every session follows, the journal, the panels, and a first-day interview so the agent knows who it works with. Its memory is your own knowledge bases: folders of markdown notes connected to [kbdd](https://github.com/kubabureau/kbdd), the tool that checks the notes and lets an agent read and write them within the rules a base declares. Nothing is written to a base without your "yes".
 
@@ -19,16 +19,16 @@ It brings a way of working with an agent: rules every session follows, the journ
 
 ## A session, in short
 
-The example is invented and shortened: a project `shop` with its own base, and one decision. `<date>` stands for a day written as year-month-day, `<session-id>` for the id Claude Code gives the session, and `<version>` for the plugin's version. The lines Sodan prints have this shape; the answers of the model are its own words each time.
+The example is invented and shortened: a project `shop` with its own base, and one decision. `<date>` stands for a day written as year-month-day, `<session-id>` for the id Claude Code gives the session, and `<version>` for the plugin's version. The lines sodan prints have this shape; the answers of the model are its own words each time.
 
 At the start, a hook adds these lines to the session's context. They give the session its rules and the decisions of the last 7 days:
 
 ```text
-Sodan session: <session-id>
-Sodan plugin: ~/.claude/plugins/cache/kubabureau/sodan/<version>
-Sodan data: ~/.sodan
-Sodan rules: ~/.claude/plugins/cache/kubabureau/sodan/<version>/base/rules/session.md (read them now; they hold for this whole session)
-Sodan: decisions of the last 7 days in shop, me. Read the ones on your subject before you advise on it:
+sodan session: <session-id>
+sodan plugin: ~/.claude/plugins/cache/kubabureau/sodan/<version>
+sodan data: ~/.sodan
+sodan rules: ~/.claude/plugins/cache/kubabureau/sodan/<version>/base/rules/session.md (read them now; they hold for this whole session)
+sodan: decisions of the last 7 days in shop, me. Read the ones on your subject before you advise on it:
   <date>  shop  One process writes the orders  (decisions/<date>-one-process-writes-the-orders.md)
 ```
 
@@ -86,7 +86,7 @@ The base `shop` has a git remote, so the note arrives as a pull request from the
 
 ## Install
 
-Sodan runs on macOS and Linux; Windows is not supported. It needs Claude Code 2.1.271 or later, git and `python3` (3.9 or later). In Claude Code:
+sodan runs on macOS and Linux; Windows is not supported. It needs Claude Code 2.1.271 or later, git and `python3` (3.9 or later). In Claude Code:
 
 ```text
 /plugin marketplace add kubabureau/claude-plugins
@@ -98,7 +98,7 @@ The first two lines have a second form for a terminal, with the same result: `cl
 
 `/sodan:setup` shows in plain words what it would change on the computer, asks where and in which language to make your own base, and changes the machine only at your "yes". Then restart Claude Code and run `/sodan:interview`.
 
-Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that Sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu for every change, and on macOS too for every release (`ubuntu-latest` and `macos-latest` in CI).
+Setup installs no system program. When git or `python3` is missing, when the `python3` is older than 3.9, when the computer's Node has no npm beside it, or when the computer needs a Node that sodan cannot download for it, setup stops and names the steps; you take them, and the next run checks the result. The tests run on Ubuntu for every change, and on macOS too for every release (`ubuntu-latest` and `macos-latest` in CI).
 
 ## What it touches
 
@@ -107,22 +107,22 @@ Setup first prints its plan, one line per change, and a step that is already don
 | What | Where | When |
 | --- | --- | --- |
 | git and `python3` | installed by you. On a Mac: Apple's Command Line Tools, through the dialog of macOS, which setup opens. On Linux: the system's package manager; setup names the packages and runs nothing | only when the computer has no git or no `python3`; setup stops until they are there |
-| A Node for kbdd | `~/.sodan/runtime/node`, a link to `~/.sodan/runtime/node-v<version>` | only when the computer has no Node 22.18 or newer. Sodan downloads Node for macOS and Linux, on x64 and arm64; on any other computer it downloads nothing and asks you to install Node |
-| kbdd, npm package [`@kubabureau/kbdd`](https://www.npmjs.com/package/@kubabureau/kbdd) | `~/.sodan/runtime/kbdd`, with npm's cache in `~/.sodan/runtime/npm-cache` | only when the computer has no kbdd at the version Sodan pins or newer; an older kbdd of yours stays as it is |
-| Sodan's base: its rules and the decision type | `~/.sodan/base`, connected to kbdd read-only as `sodan` | always |
+| A Node for kbdd | `~/.sodan/runtime/node`, a link to `~/.sodan/runtime/node-v<version>` | only when the computer has no Node 22.18 or newer. sodan downloads Node for macOS and Linux, on x64 and arm64; on any other computer it downloads nothing and asks you to install Node |
+| kbdd, npm package [`@kubabureau/kbdd`](https://www.npmjs.com/package/@kubabureau/kbdd) | `~/.sodan/runtime/kbdd`, with npm's cache in `~/.sodan/runtime/npm-cache` | only when the computer has no kbdd at the version sodan pins or newer; an older kbdd of yours stays as it is |
+| sodan's base: its rules and the decision type | `~/.sodan/base`, connected to kbdd read-only as `sodan` | always |
 | Your own base | a new or empty folder you choose; by default `~/Documents/Sodan/me`, or `~/Sodan/me` when your home has no `Documents` folder: a git repository with one commit, connected to kbdd under the name you choose | only when no base you can write into keeps decisions |
 | kbdd's list of connected bases | `~/.kbdd/connections`: one line for each of the two bases | with the two bases; kbdd makes the folder when it is not there |
-| Sodan's block of rules, from [global-claude-md.md](plugin/base/rules/global-claude-md.md) | `~/.claude/CLAUDE.md`, between the lines `<!-- advisor:begin -->` and `<!-- advisor:end -->` | always; no other line of the file changes |
+| sodan's block of rules, from [global-claude-md.md](plugin/base/rules/global-claude-md.md) | `~/.claude/CLAUDE.md`, between the lines `<!-- advisor:begin -->` and `<!-- advisor:end -->` | always; no other line of the file changes |
 
 The hooks keep one folder for each session in `~/.sodan/sessions`: its decision file, and the session's folder, times and the path of its log. Claude Code keeps the plugin itself under `~/.claude/plugins/`; the plugin's data folder there, `~/.claude/plugins/data/sodan-kubabureau`, holds only a link to `~/.sodan/sessions`, for the sessions that began on version 0.3.0 or earlier.
 
-After setup, Sodan writes in your bases only: a note at your "yes", a `journal/` branch and its pull request at a wrap-up, and the folder of a panel's sitting, `findings/<date>-<subject>/`. The one other place is a work log folder, when your own instructions name one: an entry at your "yes", saved the same way as a note.
+After setup, sodan writes in your bases only: a note at your "yes", a `journal/` branch and its pull request at a wrap-up, and the folder of a panel's sitting, `findings/<date>-<subject>/`. The one other place is a work log folder, when your own instructions name one: an entry at your "yes", saved the same way as a note.
 
 ## What it costs
 
-Sodan is free. It costs tokens of your Claude plan, as any session does:
+sodan is free. It costs tokens of your Claude plan, as any session does:
 
-- **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and Sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
+- **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 530 for the recent decisions of two bases. kbdd's tool descriptions and sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes 0.3 to 0.5 s.
 - **A skill, when you call it:** about 5,000 tokens for a wrap-up, about 4,000 for the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
@@ -130,7 +130,7 @@ The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each w
 
 ## What leaves the computer
 
-Sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in `~/.sodan/sessions` and start kbdd, a local program.
+sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in `~/.sodan/sessions` and start kbdd, a local program.
 
 What a session reads from your bases becomes part of the conversation: the titles of the recent decisions at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
@@ -138,7 +138,7 @@ The network is used in four places. Setup downloads Node from nodejs.org, when t
 
 [SECURITY.md](SECURITY.md) has the threat model and tells how to report a vulnerability.
 
-## Remove Sodan
+## Remove sodan
 
 Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a terminal.
 
@@ -150,16 +150,16 @@ Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a termi
    claude plugin marketplace remove kubabureau
    ```
 
-3. **Disconnect Sodan's base from kbdd.** The first line lets this terminal find the kbdd and the Node that setup installed; with a kbdd of your own it is not needed.
+3. **Disconnect sodan's base from kbdd.** The first line lets this terminal find the kbdd and the Node that setup installed; with a kbdd of your own it is not needed.
 
    ```bash
    export PATH="$HOME/.sodan/runtime/kbdd/bin:$HOME/.sodan/runtime/node/bin:$PATH"
    kbdd disconnect sodan
    ```
 
-4. **Decide about your own base.** It is yours: a folder of markdown notes in git, readable without Sodan and without kbdd. To keep it, do nothing; to go on using it with kbdd after step 6, install kbdd yourself (`npm i -g @kubabureau/kbdd`). To remove it too, run `kbdd disconnect me` (or the name you gave it) in the same terminal, and delete its folder.
-5. **Take Sodan's block out of `~/.claude/CLAUDE.md`.** Open the file in an editor and delete the lines from `<!-- advisor:begin -->` to `<!-- advisor:end -->`, both included. When setup made the file, nothing else is in it, and the file can go.
-6. **Delete Sodan's folder:** its base, its Node and its kbdd, and the session files, with every decision not yet written (step 1).
+4. **Decide about your own base.** It is yours: a folder of markdown notes in git, readable without sodan and without kbdd. To keep it, do nothing; to go on using it with kbdd after step 6, install kbdd yourself (`npm i -g @kubabureau/kbdd`). To remove it too, run `kbdd disconnect me` (or the name you gave it) in the same terminal, and delete its folder.
+5. **Take sodan's block out of `~/.claude/CLAUDE.md`.** Open the file in an editor and delete the lines from `<!-- advisor:begin -->` to `<!-- advisor:end -->`, both included. When setup made the file, nothing else is in it, and the file can go.
+6. **Delete sodan's folder:** its base, its Node and its kbdd, and the session files, with every decision not yet written (step 1).
 
    ```bash
    rm -rf ~/.sodan
@@ -167,7 +167,7 @@ Setup has no command that undoes it; these steps do. Steps 2 to 6 run in a termi
 
 What stays: git and `python3` (on a Mac, Apple's Command Line Tools), which other programs use; the notes and merged pull requests in your bases; and kbdd's list of connected bases, `~/.kbdd`, which you can delete when nothing else on the computer uses kbdd.
 
-## Working on Sodan
+## Working on sodan
 
 [CONTRIBUTING.md](CONTRIBUTING.md) tells how to run the tests and make a release. [docs/architecture.md](docs/architecture.md) describes how the plugin is built, and [CONTEXT.md](CONTEXT.md) is the glossary.
 

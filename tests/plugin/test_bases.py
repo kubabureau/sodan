@@ -1,4 +1,4 @@
-"""The two bases Sodan ships: the system's base `sodan`, read by every user, and the starter base that setup copies for a new user."""
+"""The two bases sodan ships: the system's base `sodan`, read by every user, and the starter base that setup copies for a new user."""
 
 import re
 import shutil

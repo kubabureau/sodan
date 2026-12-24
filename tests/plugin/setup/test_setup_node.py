@@ -1,4 +1,4 @@
-"""Prerequisites and Node: git and python3 on any system, and a Node fit for kbdd, the system's or one Sodan downloads, checks and unpacks itself."""
+"""Prerequisites and Node: git and python3 on any system, and a Node fit for kbdd, the system's or one sodan downloads, checks and unpacks itself."""
 
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ def test_no_fit_node_plans_the_download(tmp_path, system):
     change = Node().check(context(machine))
     assert change is not None and change.summary == f"Download Node {NODE_VERSION} from nodejs.org into ~/.sodan/runtime"
     assert "this computer has no Node" in change.details[0]
-    assert any("checksum pinned in Sodan" in line for line in change.details)
+    assert any("checksum pinned in sodan" in line for line in change.details)
 
 
 def test_the_plan_names_a_node_that_is_too_old(tmp_path):
@@ -126,7 +126,7 @@ def test_a_fit_node_is_used_on_any_system_and_nothing_is_downloaded(tmp_path, sy
 
 @pytest.mark.parametrize("system", [("Linux", "riscv64"), ("FreeBSD", "amd64"), ("FreeBSD", "arm64"), ("Windows", "AMD64")])
 def test_a_system_with_no_archive_gets_the_steps_to_install_node(tmp_path, system):
-    # Sodan pins no archive for it, so it downloads nothing: the user installs Node, and the next run checks `node --version` itself.
+    # sodan pins no archive for it, so it downloads nothing: the user installs Node, and the next run checks `node --version` itself.
     machine = FakeMachine(tmp_path, system=system)
     change = Node().check(context(machine))
     assert change is not None and change.summary == "Install Node 22.18 or newer"
@@ -345,7 +345,7 @@ def test_the_pinned_hashes_are_nodejs_orgs():
 @pytest.mark.network
 @pytest.mark.parametrize("archive", sorted(setup_node.NODE_SHA256))
 def test_the_pinned_node_is_on_nodejs_org(archive):
-    """The pin is a published release with every archive Sodan pins. Deselected by default; run with `pytest -m network`."""
+    """The pin is a published release with every archive sodan pins. Deselected by default; run with `pytest -m network`."""
     request = urllib.request.Request(f"{DIST}/node-v{NODE_VERSION}-{archive}", method="HEAD")
     with urllib.request.urlopen(request, timeout=30) as answer:
         assert answer.status == 200

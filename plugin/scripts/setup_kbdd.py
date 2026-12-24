@@ -142,13 +142,13 @@ class Kbdd:
             if not ctx.kbdd_outdated:
                 return None
         work = f"update kbdd {installed} to {self.version}" if installed else f"install kbdd {self.version}"
-        # With no fit Node yet, the Node step comes first: Sodan's own Node brings npm, and a Node the user installs meets this check
+        # With no fit Node yet, the Node step comes first: sodan's own Node brings npm, and a Node the user installs meets this check
         # on the next plan.
         node = fit_node(ctx.machine)
         if node is not None and npm_is_missing(ctx.machine, node):
             # Said in the plan, before the user's "yes": apply would stop here, with the steps before it already done.
             return Change(self.name, f"Install npm, which setup needs to {work}", [no_npm(node)])
-        where = f"npm installs it into {PREFIX_SHOWN}, Sodan's own folder; nothing outside ~/.sodan changes."
+        where = f"npm installs it into {PREFIX_SHOWN}, sodan's own folder; nothing outside ~/.sodan changes."
         if not installed:
             return Change(self.name, f"Install kbdd {self.version}", [where])
         changelog = fetch_changelog(ctx.machine, self.version)
@@ -158,7 +158,7 @@ class Kbdd:
             items = bases_changes(changelog, installed, self.version)
             details = ["What it changes for your bases (kbdd's changelog, `### Bases`):", *items] if items else ["Nothing changes for your bases."]
         if Path(found[0][0]).parent != kbdd_command.sodan_prefix(ctx.machine.home) / "bin":
-            where += f" Sodan uses that kbdd from then on; the kbdd {installed} you have stays as it is."
+            where += f" sodan uses that kbdd from then on; the kbdd {installed} you have stays as it is."
         return Change(self.name, f"Update kbdd {installed} to {self.version}", [where, *details])
 
     def apply(self, ctx: Context) -> None:
@@ -170,7 +170,7 @@ class Kbdd:
         env = {
             # npm's launcher starts with `#!/usr/bin/env node`, so the node it belongs to goes first on PATH.
             "PATH": f"{Path(node).parent}{os.pathsep}{os.environ.get('PATH', '')}",
-            # Sodan's prefix, whichever Node runs npm: a system Node's own prefix may be root's (/usr/local) or another tool's tree
+            # sodan's prefix, whichever Node runs npm: a system Node's own prefix may be root's (/usr/local) or another tool's tree
             # (Homebrew, mise, nvm). The variable as well as the flag, so a `prefix=` in the user's ~/.npmrc cannot move it.
             "npm_config_prefix": str(prefix),
             "npm_config_cache": str(prefix.parent / "npm-cache"),  # npm's cache and logs, else in ~/.npm
@@ -187,15 +187,15 @@ class Kbdd:
                 # E404: npm has no package of this name; ETARGET: the package without this version. kbdd is on npm, so the plugin's
                 # pin or name is wrong, and only a newer plugin fixes it.
                 raise StepFailed(
-                    f"npm has no {KBDD_PACKAGE} {self.version}. Sodan's pin of kbdd is wrong: update the Sodan plugin, then run setup again."
+                    f"npm has no {KBDD_PACKAGE} {self.version}. sodan's pin of kbdd is wrong: update the sodan plugin, then run setup again."
                 )
             last = next((line for line in reversed(said.splitlines()) if line.strip()), "no message")
             raise StepFailed(f"npm could not install kbdd {self.version}: {last.strip()}")
         found = kbdd_command.find(ctx.machine.home, ctx.machine.which)
         installed = installed_version(ctx.machine, *found) if found else None
         if not found or not installed or version_key(installed) < version_key(self.version):
-            # npm said yes, yet Sodan's prefix holds no kbdd at the pin: npm put it elsewhere, or the version is not the one asked for.
+            # npm said yes, yet sodan's prefix holds no kbdd at the pin: npm put it elsewhere, or the version is not the one asked for.
             have = f"finds kbdd {installed}" if installed else "finds no kbdd"
-            raise StepFailed(f"npm installed kbdd {self.version}, but Sodan {have} in {PREFIX_SHOWN}. Run setup again.")
+            raise StepFailed(f"npm installed kbdd {self.version}, but sodan {have} in {PREFIX_SHOWN}. Run setup again.")
         ctx.kbdd, ctx.kbdd_env = found
         ctx.kbdd_outdated = False
