@@ -1,4 +1,4 @@
-"""Setup's first steps: git and python3 on PATH, and a Node fit for kbdd, the system's own or one Sodan downloads.
+"""Setup's first steps: git and python3 on PATH, and a Node fit for kbdd, the system's own or one sodan downloads.
 
 kbdd needs Node 22.18 or newer (the `engines` of its package.json). A fit system Node is used as it is, on any system. Otherwise,
 on macOS and Linux (x64 and arm64), setup downloads the official archive from nodejs.org, checks it against the SHA-256 pinned
@@ -67,7 +67,7 @@ def version_of(machine: Machine, node: str) -> tuple[int, int, int] | None:
 
 
 def fit_node(machine: Machine) -> str | None:
-    """The path of a Node at least NODE_MINIMUM: the system's first, then Sodan's own; None when neither is fit."""
+    """The path of a Node at least NODE_MINIMUM: the system's first, then sodan's own; None when neither is fit."""
     system = machine.which("node")
     own = sodan_bin(machine.home) / "node"
     for node in [system, str(own) if own.exists() else None]:
@@ -79,7 +79,7 @@ def fit_node(machine: Machine) -> str | None:
 
 
 def pinned_archive(machine: Machine) -> str | None:
-    """The end of the file name of this machine's Node archive, a key of NODE_SHA256; None where Sodan pins no archive."""
+    """The end of the file name of this machine's Node archive, a key of NODE_SHA256; None where sodan pins no archive."""
     system, processor = machine.platform()
     if system not in SYSTEMS or processor not in ARCHES:
         return None
@@ -97,7 +97,7 @@ def install_by_hand() -> str:
 
 def no_archive(machine: Machine) -> str:
     system, processor = machine.platform()
-    return f"Sodan has no Node archive for {system} on {processor}, so it downloads none. {install_by_hand()}"
+    return f"sodan has no Node archive for {system} on {processor}, so it downloads none. {install_by_hand()}"
 
 
 def install_node(machine: Machine) -> Path:
@@ -192,7 +192,7 @@ def ensure_inside(members: list[tarfile.TarInfo], name: str) -> None:
                 path.parent if member.issym() else PurePosixPath(), member.linkname, name, links
             )
         if not inside or not (member.isfile() or member.isdir() or member.issym() or member.islnk()):
-            raise StepFailed(f"The Node archive has an entry outside its folder ({member.name}), so nothing was unpacked. Report this to Sodan.")
+            raise StepFailed(f"The Node archive has an entry outside its folder ({member.name}), so nothing was unpacked. Report this to sodan.")
 
 
 def target_inside(start: PurePosixPath, target: str, name: str, links: set[PurePosixPath]) -> bool:
@@ -268,7 +268,7 @@ class Prerequisites:
 
 
 class Node:
-    """A Node fit for kbdd: the system's when it is fit, else Sodan's own under ~/.sodan/runtime, where Sodan pins an archive."""
+    """A Node fit for kbdd: the system's when it is fit, else sodan's own under ~/.sodan/runtime, where sodan pins an archive."""
 
     name = "node"
 
@@ -284,13 +284,13 @@ class Node:
         return Change(
             self.name,
             f"Download Node {NODE_VERSION} from nodejs.org into ~/.sodan/runtime",
-            [needs, "The archive is checked against the checksum pinned in Sodan before it is unpacked. Nothing outside ~/.sodan changes."],
+            [needs, "The archive is checked against the checksum pinned in sodan before it is unpacked. Nothing outside ~/.sodan changes."],
         )
 
     def apply(self, ctx: Context) -> None:
         install_node(ctx.machine)
         if fit_node(ctx.machine) is None:
-            # Not left in place: kbdd_command.find puts Sodan's node first on PATH for kbdd, where a node that cannot start (nodejs.org
+            # Not left in place: kbdd_command.find puts sodan's node first on PATH for kbdd, where a node that cannot start (nodejs.org
             # builds for glibc; Alpine has musl) would shadow the fit Node the user installs next.
             remove_node(ctx.machine.home)
             raise StepFailed(

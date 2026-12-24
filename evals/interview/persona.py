@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# No hooks (a persona run must not open Sodan sessions), and no reply language or output style from the user settings.
+# No hooks (a persona run must not open sodan sessions), and no reply language or output style from the user settings.
 ISOLATED = '{"disableAllHooks": true, "language": "", "outputStyle": "default"}'
 
 RULES = """You play one invented person in a conversation with an AI interviewer. Your card below says who you are and how you answer.

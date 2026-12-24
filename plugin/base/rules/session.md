@@ -3,7 +3,7 @@ type: rule
 updated: 2026-12-20
 ---
 
-# Sodan: rules for the main session
+# sodan: rules for the main session
 
 Read these rules once at the start of a session; they hold for the whole session. They are duties of the main session, the one that talks to the user. A subagent never follows them.
 

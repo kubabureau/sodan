@@ -30,10 +30,10 @@ def test_start_prints_session_and_rules(sodan_data, tmp_path):
     out = run("session_start.py", hook_input("sessionstart", session_id="NOW", cwd=str(tmp_path), transcript_path=str(log)))
     assert out.returncode == 0
     lines = out.stdout.splitlines()
-    assert lines[0] == "Sodan session: NOW"
-    assert lines[1] == f"Sodan plugin: {PLUGIN}"
-    assert lines[2] == f"Sodan data: {sodan_data}"
-    assert lines[3].startswith(f"Sodan rules: {PLUGIN / 'base' / 'rules' / 'session.md'}")
+    assert lines[0] == "sodan session: NOW"
+    assert lines[1] == f"sodan plugin: {PLUGIN}"
+    assert lines[2] == f"sodan data: {sodan_data}"
+    assert lines[3].startswith(f"sodan rules: {PLUGIN / 'base' / 'rules' / 'session.md'}")
     assert state.read_meta("NOW")["cwd"] == str(tmp_path)
 
 
@@ -46,7 +46,7 @@ def pending(session_id, cwd, n=2):
 def test_start_offers_same_folder_pending(sodan_data, tmp_path):
     pending("OLD", tmp_path)
     out = run("session_start.py", hook_input("sessionstart", session_id="NOW", cwd=str(tmp_path), transcript_path=str(tmp_path / "x")))
-    assert "Sodan: the session OLD of 2026-11-18 14:20 here ended with 2 decisions not yet written. Offer its wrap-up." in out.stdout
+    assert "sodan: the session OLD of 2026-11-18 14:20 here ended with 2 decisions not yet written. Offer its wrap-up." in out.stdout
 
 
 def test_start_counts_other_folders(sodan_data, tmp_path):
@@ -54,7 +54,7 @@ def test_start_counts_other_folders(sodan_data, tmp_path):
     other.mkdir()
     pending("CLIENT", other)
     out = run("session_start.py", hook_input("sessionstart", session_id="NOW", cwd=str(tmp_path), transcript_path=str(tmp_path / "x")))
-    assert "Sodan: 1 more in other folders." in out.stdout
+    assert "sodan: 1 more in other folders." in out.stdout
     assert "CLIENT" not in out.stdout and "the session of" not in out.stdout
 
 
@@ -67,7 +67,7 @@ def test_start_silent_without_session_id(sodan_data, tmp_path):
 
 def test_start_needs_no_plugin_data_folder(sodan_data, tmp_path):
     out = run("session_start.py", hook_input("sessionstart", session_id="NOW", cwd=str(tmp_path)))
-    assert f"Sodan data: {sodan_data}" in out.stdout.splitlines()
+    assert f"sodan data: {sodan_data}" in out.stdout.splitlines()
 
 
 def test_start_exits_zero_on_garbage_input(sodan_data):

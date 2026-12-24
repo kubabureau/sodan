@@ -66,7 +66,7 @@ def test_non_ascii_titles_survive(fake, shape):
 
 
 def test_an_explicit_command_gets_the_environment_additions(fake, monkeypatch, tmp_path):
-    """Setup starts kbdd with a PATH that puts Sodan's own Node first; the additions reach the process, over this one's environment."""
+    """Setup starts kbdd with a PATH that puts sodan's own Node first; the additions reach the process, over this one's environment."""
     data = tmp_path / "other.json"
     data.write_text(json.dumps({"bases": [{"name": "other"}], "notes": {}, "vocabulary": {}}))
     fake("structured")  # sets the shape; the data file below is passed only through `env`

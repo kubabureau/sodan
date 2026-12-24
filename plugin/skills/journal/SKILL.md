@@ -7,7 +7,7 @@ description: Use when the user asks what they decided lately, why they decided s
 
 The journal is a view, not a store: every decision lives as a note in the base it belongs to. A script reads them from kbdd in code, so only the list reaches the context.
 
-The session start printed `Sodan session: <id>`, `Sodan plugin: <folder>` and `Sodan data: <folder>`. Below, `<plugin>`, `<data>` and `<id>` are those values.
+The session start printed `sodan session: <id>`, `sodan plugin: <folder>` and `sodan data: <folder>`. Below, `<plugin>`, `<data>` and `<id>` are those values.
 
 ## List the decisions of the last weeks
 

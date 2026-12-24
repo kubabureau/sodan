@@ -44,4 +44,4 @@ required:
     backlink: true
 ```
 
-Each section carries an `id` beside its heading. The id is the section's machine name; the heading is in the base's language, so a base in another language writes its own headings (`Причина` for `reason`) and keeps the ids. Sodan finds a section by its id and writes the base's heading. A base that declares no ids is read by the English headings above.
+Each section carries an `id` beside its heading. The id is the section's machine name; the heading is in the base's language, so a base in another language writes its own headings (`Причина` for `reason`) and keeps the ids. sodan finds a section by its id and writes the base's heading. A base that declares no ids is read by the English headings above.

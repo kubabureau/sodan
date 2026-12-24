@@ -1,6 +1,6 @@
-# Sodan — instructions for Claude Code
+# sodan — instructions for Claude Code
 
-Sodan is a plugin for Claude Code (`plugin/`): skills, hooks and scripts that keep a journal of the user's decisions in the user's own kbdd bases, run setup and the first-day interview, and convene review panels.
+sodan is a plugin for Claude Code (`plugin/`): skills, hooks and scripts that keep a journal of the user's decisions in the user's own kbdd bases, run setup and the first-day interview, and convene review panels.
 
 kbdd, the knowledge-base tool it relies on, lives in its own repository, [kubabureau/kbdd](https://github.com/kubabureau/kbdd), and is installed from npm as `@kubabureau/kbdd`. Personal, uncommitted instructions go in `CLAUDE.local.md` (git ignores it).
 
@@ -32,7 +32,7 @@ plugin/
 ├── scripts/                     standard-library scripts the skills and hooks run:
 │                                decisions and journal, kbdd client and launcher,
 │                                section headings, the starter base, setup's steps
-├── base/                        Sodan's own kbdd base, connected read-only
+├── base/                        sodan's own kbdd base, connected read-only
 └── starter/                     the template of a user's first base
 ```
 

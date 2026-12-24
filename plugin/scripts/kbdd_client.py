@@ -39,7 +39,7 @@ class KbddClient:
 
     def __init__(self, command: tuple[str, ...] | None = None, timeout: float = 5.0, env: dict[str, str] | None = None) -> None:
         self._command = command  # None: the kbdd that kbdd_command.find gives, run as `kbdd mcp`
-        self._env = env  # additions to this process's environment for an explicit command, such as setup's PATH with Sodan's Node
+        self._env = env  # additions to this process's environment for an explicit command, such as setup's PATH with sodan's Node
         self._timeout = timeout
         self._deadline = 0.0
         self._process: subprocess.Popen | None = None

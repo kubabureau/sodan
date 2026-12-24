@@ -50,7 +50,7 @@ def test_an_old_python_is_refused_with_what_to_do(version):
     assert result.stdout == ""  # nothing that a reader of `plan --json` could take for a plan
     assert "Traceback" not in result.stderr, result.stderr
     assert f"this computer's python3 is Python {version}" in result.stderr
-    assert "Sodan needs Python 3.9 or newer" in result.stderr
+    assert "sodan needs Python 3.9 or newer" in result.stderr
     assert "`python3 --version`" in result.stderr and "run setup again" in result.stderr
 
 
@@ -58,7 +58,7 @@ def test_the_floor_itself_is_not_refused():
     """Python 3.9.0 passes the guard: the script goes on to its imports, where the test stops it. That the whole script runs on a
     real 3.9 is the business of the plugin's run on 3.9 and of test_shebang.py."""
     result = run_on("3.9.0", "--help")
-    assert "Sodan needs Python" not in result.stderr
+    assert "sodan needs Python" not in result.stderr
     assert "setup.py went on to import setup_bases" in result.stderr
 
 

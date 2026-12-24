@@ -2,9 +2,9 @@
 # /// script
 # requires-python = ">=3.9"
 # ///
-"""Sodan's setup: the steps that install what Sodan needs, a plan of what they would change, and their apply at the user's "yes".
+"""sodan's setup: the steps that install what sodan needs, a plan of what they would change, and their apply at the user's "yes".
 
-setup.py plan  [--json] [answers]   what would change, one step per entry; "Sodan is set up" when nothing would
+setup.py plan  [--json] [answers]   what would change, one step per entry; "sodan is set up" when nothing would
 setup.py apply [answers]            re-checks each step in order and applies the pending ones; stops at the first failure, exit 1
 
 answers: --starter-folder DIR (default ~/Documents/Sodan/<name>; ~/Sodan/<name> in a home with no Documents folder) ·
@@ -23,7 +23,7 @@ import sys
 if sys.version_info < (3, 9):  # noqa: UP036 (ruff knows the floor from its config and calls this check outdated; it is that floor's check)
     found = ".".join(map(str, sys.version_info[:3]))
     sys.exit(
-        f"Sodan needs Python 3.9 or newer, and this computer's python3 is Python {found}. Install Python 3.9 or newer so that it is "
+        f"sodan needs Python 3.9 or newer, and this computer's python3 is Python {found}. Install Python 3.9 or newer so that it is "
         "the first `python3` on PATH, check in a new terminal that `python3 --version` prints 3.9 or newer, then run setup again."
     )
 
@@ -46,7 +46,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 KBDD_VERSION = "0.9.0"  # the one pin of kbdd; the plan shows the changelog's `### Bases` items up to it. 0.6.0 brought section ids
 # (the starter base declares them) and each base's language in `bases` (the interview reads it).
 
-# In order; a new step is one more entry here. The bases need kbdd, and the starter base names Sodan's base as a neighbour.
+# In order; a new step is one more entry here. The bases need kbdd, and the starter base names sodan's base as a neighbour.
 STEPS: list[Step] = [Prerequisites(), Node(), Kbdd(KBDD_VERSION), SystemBase(), StarterBase(), ManagedBlock()]
 
 
@@ -83,7 +83,7 @@ def apply(ctx: Context, steps: list[Step], out: TextIO) -> int:
 
 def render(changes: list[Change]) -> str:
     if not changes:
-        return "Sodan is set up"
+        return "sodan is set up"
     lines = []
     for number, change in enumerate(changes, 1):
         lines.append(f"{number}. {change.summary}")

@@ -29,7 +29,7 @@ DEFAULT_HEADINGS = {
     "words": "In my words",
 }
 
-# The sections Sodan writes into a note of each type. `closed-by` is asked of any superseded note, so every type needs it.
+# The sections sodan writes into a note of each type. `closed-by` is asked of any superseded note, so every type needs it.
 _WRITTEN = {
     "decision": ("decision", "reason", "options-rejected", "source"),
     "about": ("words",),

@@ -1,4 +1,4 @@
-"""When Sodan forgets a session: never while it holds an unwritten entry, and only when the session is really over.
+"""When sodan forgets a session: never while it holds an unwritten entry, and only when the session is really over.
 
 Claude Code writes a session's log after the session start, moves it to another project folder when the session enters a git
 worktree, and deletes it after some weeks. So no file at the recorded path does not mean that the session is over.

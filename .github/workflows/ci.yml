@@ -37,7 +37,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Install kbdd at Sodan's pin
+      - name: Install kbdd at sodan's pin
         run: |
           pin="$(sed -n 's/^KBDD_VERSION = "\([0-9.]*\)".*/\1/p' plugin/scripts/setup.py)"
           test -n "$pin"

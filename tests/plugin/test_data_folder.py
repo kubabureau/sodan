@@ -43,7 +43,7 @@ def test_session_start_prints_the_data_folder(sodan_data, tmp_path):
     env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}
     hook = PLUGIN / "hooks" / "session_start.py"
     out = subprocess.run([sys.executable, str(hook)], input=json.dumps(hook_input), capture_output=True, text=True, env=env)
-    assert f"Sodan data: {sodan_data}" in out.stdout.splitlines()
+    assert f"sodan data: {sodan_data}" in out.stdout.splitlines()
 
 
 # A command the main session or a skill runs that reads or writes the data folder.

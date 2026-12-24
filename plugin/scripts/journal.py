@@ -41,8 +41,8 @@ def main(argv: list[str], run: Runner = subprocess.run) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("list")
     listing.add_argument("--weeks", type=int, default=2, choices=range(1, 53), metavar="N")
-    listing.add_argument("--data", help='the folder the session start printed as "Sodan data:"')
-    listing.add_argument("--session", help='the id the session start printed as "Sodan session:"')
+    listing.add_argument("--data", help='the folder the session start printed as "sodan data:"')
+    listing.add_argument("--session", help='the id the session start printed as "sodan session:"')
     listing.add_argument("--cwd", default=".", help="the session's folder, whose earlier sessions are offered for a wrap-up")
     listing.add_argument("--today", type=date.fromisoformat, default=None, help=argparse.SUPPRESS)  # for the tests
     titles = commands.add_parser("titles")

@@ -2,25 +2,25 @@
 type: glossary
 ---
 
-# Sodan glossary
+# sodan glossary
 
-The words this project uses, with one meaning each. A new domain word is added here before it appears in code. A term names what the thing is or holds in Sodan, not the technology that implements it. A term gets a qualifier when its bare word already means something else in code Sodan runs, in a tool it depends on (Claude Code, kbdd) or in a base it reads; the qualifier is the part of the system the term belongs to or what it holds (Panel role, not Role, beside the roles of Claude Code's messages; Decision file, not Journal, beside the journal the user reads). Names in code stay short inside their own module. A test (`tests/test_glossary.py`) checks that every code name and path quoted here still exists.
+The words this project uses, with one meaning each. A new domain word is added here before it appears in code. A term names what the thing is or holds in sodan, not the technology that implements it. A term gets a qualifier when its bare word already means something else in code sodan runs, in a tool it depends on (Claude Code, kbdd) or in a base it reads; the qualifier is the part of the system the term belongs to or what it holds (Panel role, not Role, beside the roles of Claude Code's messages; Decision file, not Journal, beside the journal the user reads). Names in code stay short inside their own module. A test (`tests/test_glossary.py`) checks that every code name and path quoted here still exists.
 
 ## Plugin
 
-**Base**: a knowledge base connected to kbdd: a folder of markdown notes with its own conventions, declared in its `.kbdd/data/base.yaml`. The user's bases are Sodan's memory; Sodan's own rules are the system base.
+**Base**: a knowledge base connected to kbdd: a folder of markdown notes with its own conventions, declared in its `.kbdd/data/base.yaml`. The user's bases are sodan's memory; sodan's own rules are the system base.
 
 The plugin `sodan` works inside Claude Code: the journal, the panel, the interview, setup, and the session files they read.
 
 **Session log**: the file in which Claude Code records one session (the user's messages, the answers, tool output), as JSONL under `~/.claude/projects/`; Claude Code itself calls it a transcript. The hooks read only its age, to end a session that was killed, and whether it still exists in any project folder, to forget a session Claude Code deleted; it is never written to a base.
 
-**System base**: Sodan's own kbdd base `sodan`, shipped in `plugin/base/`: the rules and types every user reads; connected read-only, so an update replaces it whole.
+**System base**: sodan's own kbdd base `sodan`, shipped in `plugin/base/`: the rules and types every user reads; connected read-only, so an update replaces it whole.
 
 **Starter base**: the template in `plugin/starter/` that setup copies into a new user's first base, `me` by default, through `scripts/starter_base.py`, which writes the section headings, the type labels and the README in the user's language from a dictionary in `plugin/starter/languages/`; from then on the base is the user's.
 
 **Section id**: the machine name of a section a note must carry (`decision`, `reason`, `options-rejected`, `source`, `closed-by`, `words`), declared beside its heading in a base's `required:`; the heading is in the base's language. Skills ask `scripts/sections.py` for the heading by id and hard-code none; a base that declares no ids is read by its English headings.
 
-**Setup**: the steps that bring what Sodan needs to a user's computer, macOS or Linux (git and `python3`, which the user installs; a Node fit for kbdd, kbdd at its pin, the two bases, the managed block), `plugin/scripts/setup.py`; `setup.py plan` says what would change, `setup.py apply` does it at the user's "yes". Setup can run any number of times: a step already done is not in the plan. The setup skill (`/sodan:setup`) runs it for the user and asks only the starter base's folder, name and language.
+**Setup**: the steps that bring what sodan needs to a user's computer, macOS or Linux (git and `python3`, which the user installs; a Node fit for kbdd, kbdd at its pin, the two bases, the managed block), `plugin/scripts/setup.py`; `setup.py plan` says what would change, `setup.py apply` does it at the user's "yes". Setup can run any number of times: a step already done is not in the plan. The setup skill (`/sodan:setup`) runs it for the user and asks only the starter base's folder, name and language.
 
 **Setup step**: one thing setup makes true, with `check` (the `Change` it would make, or none) and `apply`; a `Step` in code, listed in order in `STEPS`.
 
@@ -32,7 +32,7 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Plugin data folder**: the folder Claude Code keeps for the plugin under `~/.claude/plugins/data/`, named `<plugin>-<marketplace>`, and deletes with the plugin. The session files lived there up to 0.3.0; now it holds only a link to them.
 
-**Sodan's data folder**: `~/.sodan`, Sodan's own folder, which Claude Code does not manage. Its `sessions/` holds each session's decision file and its panel registration. The session start prints it (`Sodan data:`) and the main session passes it to the scripts as `--data`.
+**sodan's data folder**: `~/.sodan`, sodan's own folder, which Claude Code does not manage. Its `sessions/` holds each session's decision file and its panel registration. The session start prints it (`sodan data:`) and the main session passes it to the scripts as `--data`.
 
 **Journal lesson**: an entry of the decision file (`kind` "lesson") that changes an existing note instead of recording a new decision; wrap-up makes the edit on the same work branch as the decision notes.
 
