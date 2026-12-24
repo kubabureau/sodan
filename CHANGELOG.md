@@ -4,6 +4,8 @@ Every release of sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+
 - The name is written `sodan`, in lowercase, everywhere: in the documentation, in the lines the plugin prints and in its block of `~/.claude/CLAUDE.md`, which `/sodan:setup` updates. Nothing else changes; the folder `~/Documents/Sodan` keeps its name.
 
 ## [0.5.0] - 2026-12-23
