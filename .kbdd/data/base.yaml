@@ -4,7 +4,7 @@
 # agents who change it. The system base the plugin ships is `sodan`; this one
 # has its own name, so both can be connected on one machine.
 
-name: sodan-development
+name: sodan-public
 
 # Order of the types is the order of chips on the map.
 types:
