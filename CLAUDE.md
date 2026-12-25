@@ -12,7 +12,7 @@ kbdd, the knowledge-base tool it relies on, lives in its own repository, [kubabu
 - **Tests never touch the real machine:** the kbdd registry (`KBDD_HOME` set to a temporary folder), `~/.claude`, `~/.sodan`. No test calls a paid model.
 - English for code, comments, commit messages and files. Each file opens with one or two sentences saying what it is for; comments say why, not what. Names come from `CONTEXT.md`; a new domain word goes there first.
 
-- **This repository's base is `sodan-development`.** Its ADRs follow `CONTRIBUTING.md`, Architecture decisions: they describe the plugin, with no session id, quote or person. When wrap-up proposes a decision for this base, write it in that form, or ask the user for another base.
+- **This repository's base is `sodan-public`.** Its ADRs follow `CONTRIBUTING.md`, Architecture decisions: they describe the plugin, with no session id, quote or person. When wrap-up proposes a decision for this base, write it in that form, or ask the user for another base.
 
 ## Git and releases
 
