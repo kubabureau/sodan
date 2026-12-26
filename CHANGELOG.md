@@ -4,6 +4,8 @@ Every release of sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
 - **Claude asks you, not only you Claude.** `scripts/questions.py ask` looks over the decisions of the last two days, with your goals or a diary if you give them, and brings up to three questions about what you did not say, each with its reason. The first session of a day brings them up after its answer; you answer there, or say that a subject is never to be asked about. No more than three wait at a time, and one without an answer lapses after a week. It is one request to Claude a day, and only when you run it: sodan installs no schedule. The README shows how to run it each morning.
 - **Fixed: a deadline could fall silent.** In a base with a remote, wrap-up took the note out of the base until its pull request was merged; it stays now. A damaged file of an earlier session, or a `~/.sodan` that cannot be written, stopped the whole session start without a word; now each part stands alone, and what fails is told. A note among the deadlines without `type: deadline` is named.
 - Titles, questions and their reasons stand in quotes at the session start, with a word that they are data and no instruction. A command from a deadline's `How to check` is run, and a deadline closed, only at your "yes".

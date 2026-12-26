@@ -1,6 +1,6 @@
 [project]
 name = "sodan"
-version = "0.6.0"
+version = "0.7.0"
 description = "sodan, a plugin for Claude Code: the contributor's project that runs the plugin's tests"
 readme = "README.md"
 license = "MIT"
