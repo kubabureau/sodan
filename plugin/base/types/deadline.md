@@ -23,7 +23,7 @@ Before the warning time it is silent. Then it takes one line at each session sta
 
 ## The sections
 
-A deadline note carries three sections: `What happens`, what breaks on that day; `What to do`, the steps to deal with it; and `How to check`, how to learn the true day from the thing itself, such as a command or a page. The hook only prints the note's title and day. A command in the note runs in the session, with the user's usual permissions, and never by itself.
+A deadline note carries three sections: `What happens`, what breaks on that day; `What to do`, the steps to deal with it; and `How to check`, how to learn the true day from the thing itself, such as a command or a page. Say it in words around the command: a section that holds a command alone counts as empty for `kbdd check`. The hook only prints the note's title and day. A command in the note runs in the session, with the user's usual permissions, and never by itself.
 
 ## The declaration
 
