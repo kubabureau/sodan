@@ -127,3 +127,16 @@ def test_the_rules_say_how_a_deadline_is_written_told_and_closed():
     text = RULES.read_text()
     for part in ("types/deadline.md", "`save_note`", "marks a deadline with `!`", "`status: done`", "`quiet_until`", "`How to check`"):
         assert part in text, part
+
+
+def test_an_edit_the_session_made_itself_is_a_note_entry_and_no_lesson(sodan_data):
+    # Wrap-up makes a lesson's edit itself and stops at a file that has changes already.
+    text = RULES.read_text()
+    assert "`note` entry of its own, with the path `.kbdd/data/base.yaml`" in text
+    assert "a `note` entry with the note's path" in text
+
+    state.write_meta("S", cwd="/tmp")
+    entry = json.dumps({"kind": "note", "title": "The base declares deadlines", "base": "me", "path": ".kbdd/data/base.yaml"})
+    script = str(PLUGIN / "scripts" / "decisions.py")
+    out = subprocess.run([sys.executable, script, "add", "--session", "S", "--json", entry], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr

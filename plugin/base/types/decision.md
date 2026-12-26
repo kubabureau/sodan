@@ -15,7 +15,7 @@ When it could later be reversed, and someone would then want to know why it was 
 
 A decision note carries four sections, and each must be there: `Decision`, `Reason`, `Options rejected` and `Source`. "None considered." is an answer; a missing section is not. A retriever that finds the decision must also find why, and what was weighed against it.
 
-The front matter: `type: decision`, `status: accepted` (or `superseded`, with a `## Closed by` section), `updated`, and `source`, the session it came from.
+The front matter: `type: decision`, `status: accepted` (or closed, with a `## Closed by` section that links to what closed it: `superseded` when a later decision replaced it, `resolved` when it was a single piece of work that is done), `updated`, and `source`, the session it came from.
 
 ## The declaration
 
@@ -38,7 +38,7 @@ required:
   - when: {type: decision}
     section: Source
     id: source
-  - when: {status: [superseded]}
+  - when: {status: [superseded, resolved]}
     section: Closed by
     id: closed-by
     backlink: true

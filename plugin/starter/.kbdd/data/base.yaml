@@ -59,7 +59,7 @@ required:
     id: words
   # A replaced note is not deleted while other notes cite it: it names what
   # replaced it, and that note links back.
-  - when: {status: [superseded]}
+  - when: {status: [superseded, resolved]}
     section: Closed by
     id: closed-by
     backlink: true

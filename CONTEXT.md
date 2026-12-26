@@ -48,6 +48,10 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Deadline**: a kbdd note of type `deadline` in the base it is about: a day that must not be missed, what happens then, what to do and how to check it. Not the time limit of a call, which is a timeout.
 
+**Question**: what Claude asks the user from a look over the last decisions, with its reason; kept in `questions.json` until it is answered, dropped, or lapses after a week. In the store it is a `Question`. Not an open question of the decision file, which the user leaves for later.
+
+**Morning task**: what the user's computer runs by itself each morning; its schedule is the user's own. sodan gives it `scripts/questions.py` and `scripts/morning.py`, and tells when it stops running.
+
 **Project**: what the user files bases under in kbdd, with a category such as tools or clients. A base that is filed nowhere is a project of its own.
 
 **Journal**: the view over the decision notes of all bases, newest first, with the decisions still waiting to be written; the skill `sodan:journal` prints it. A view, not a store.

@@ -6,7 +6,9 @@ marketplace is removed, and with it every decision not yet written. Layout:
 
     sessions/<session-id>/decisions.jsonl   one JSON object per decision, lesson or open question
     sessions/<session-id>/meta.json         cwd, started_at, ended_at, transcript_path
-    deadlines-told.json                     the deadlines a session was asked to say first today
+    deadlines-told.json                     the deadlines and questions a session was asked to say today
+    questions.json                          the questions of Claude (scripts/question_store.py)
+    morning.json                            the last run of the user's morning task, and what failed in it
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
@@ -132,9 +134,11 @@ def meta_in(path: Path) -> dict:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return {}
+
+    return meta if isinstance(meta, dict) else {}
 
 
 @dataclass
@@ -273,6 +277,26 @@ def remember_told(*, keys: set[str], day: str) -> None:
     data_dir().mkdir(parents=True, exist_ok=True)
     told = {"day": day, "keys": sorted(keys | read_told(day=day))}
     write_atomically(data_dir() / TOLD, json.dumps(told, ensure_ascii=False))
+
+
+# How the user's morning task went, so a session can tell when it stopped running.
+
+MORNING = "morning.json"
+
+
+def read_morning() -> dict | None:
+    """`ran_on` and `failed`, or None without a readable report."""
+    try:
+        report = json.loads((data_dir() / MORNING).read_text(encoding="utf-8"))
+        datetime.strptime(report["ran_on"], "%Y-%m-%d")
+        return {"ran_on": report["ran_on"], "failed": [str(step) for step in report["failed"]]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def write_morning(*, ran_on: str, failed: list[str]) -> None:
+    data_dir().mkdir(parents=True, exist_ok=True)
+    write_atomically(data_dir() / MORNING, json.dumps({"ran_on": ran_on, "failed": failed}, ensure_ascii=False))
 
 
 def write_atomically(path: Path, text: str) -> None:
