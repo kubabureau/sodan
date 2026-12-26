@@ -1,6 +1,6 @@
 {
   "name": "sodan",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "sodan is a plugin for Claude Code that keeps a journal of your decisions in your own markdown knowledge bases, reads them before it advises you, and convenes review panels for hard texts and decisions.",
   "author": { "name": "Boho Kuba" }
 }
