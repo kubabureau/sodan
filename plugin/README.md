@@ -50,7 +50,7 @@ sodan=$(jq -r '.plugins["sodan@kubabureau"][0].installPath' ~/.claude/plugins/in
 
 Let `launchd`, `cron` or a systemd timer run the three each morning, with `claude`, `kbdd` and `node` on its `PATH`. After the first `report` a session tells you when the task has not run for two days; remove `~/.sodan/morning.json` when you take the task away.
 
-- **At most three questions wait,** and Claude is asked once a day at most. Without an answer a question lapses after a week.
+- **At most three questions wait,** and after an answer Claude is not asked again that day. Without an answer a question lapses after a week.
 - **The first session of a day brings them up** after its answer to your own message; later ones only know that they wait.
 - **"Never ask me that"** closes the subject: the question stays in `~/.sodan/questions.json`, and Claude is told to keep away from it. `--extra` texts are cut at 30,000 characters each and 80,000 together, and the script says which.
 - **The Claude that asks has nothing to act with:** no tools, no settings, no tool of an MCP server and an empty folder, because a note may hold words that read like an instruction. What it writes stays on one line.

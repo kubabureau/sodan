@@ -16,6 +16,7 @@ import sodan_state as state
 from base_reader import Fault, Overview
 from decision_notes import Decision
 from digest import find_morning_key, render_morning, render_questions
+from kbdd_client import KbddToolError
 from question_store import Question
 
 PLUGIN = Path(__file__).resolve().parents[2] / "plugin"
@@ -362,13 +363,21 @@ def test_only_the_decisions_of_yesterday_and_today_are_given(monkeypatch):
 
         def __exit__(self, *error): ...
         def call(self, tool, **arguments):
+            if arguments["path"] == "bad.md":
+                raise KbddToolError("no such note")
+
             return {"text": "x"}
 
     days = [Decision((TODAY - timedelta(days=age)).isoformat(), "kite", f"T{age}", "a.md") for age in range(4)]
     monkeypatch.setattr(questions, "KbddClient", Kbdd)
     monkeypatch.setattr(questions, "read_overview", lambda *, kbdd: Overview(decisions=days))
 
-    assert [d.title for d, _ in questions.read_decisions(today=TODAY)[0]] == ["T0", "T1"]
+    days.append(Decision(TODAY.isoformat(), "kite", "Unreadable", "bad.md"))
+
+    decisions, faults = questions.read_decisions(today=TODAY)
+
+    assert [d.title for d, _ in decisions] == ["T0", "T1"]
+    assert faults == [Fault(place="kite: bad.md", reason="no such note")]
 
 
 def test_the_report_of_a_morning_is_kept_and_a_damaged_one_is_no_report(data):

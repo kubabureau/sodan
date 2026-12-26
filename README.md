@@ -131,7 +131,7 @@ sodan is free. It costs tokens of your Claude plan, as any session does:
 
 - **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 300 for the digest of 42 bases, seven of whose projects decided something that week. kbdd's tool descriptions and sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes about 1 s with 42 bases.
 - **A skill, when you call it:** about 5,000 tokens for a wrap-up, about 4,000 for the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
-- **The questions of the morning,** if you switch them on: one request a day, at most about 40,000 tokens: your decisions, and the texts you add.
+- **The questions of the morning,** if you switch them on: one request a day, at most about 160,000 characters of your decisions and the texts you add: some 40,000 tokens in English, and more in most other languages.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
 The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each was counted and what each part of the plugin does.

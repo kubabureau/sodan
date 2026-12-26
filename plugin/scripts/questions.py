@@ -36,7 +36,7 @@ Runner = Callable[..., subprocess.CompletedProcess]  # subprocess.run, or a fake
 
 # Yesterday and today: a question is about what the user still has in mind.
 DAYS_OF_DECISIONS = 2
-# In characters. The decisions and the extra texts together are at most about 40,000 tokens, once a day.
+# In characters. The decisions and the extra texts together are at most 160,000: about 40,000 tokens in English, and more in Russian.
 MAX_NOTE = 4_000
 MAX_EXTRA = 30_000
 MAX_ALL_EXTRA = 80_000
@@ -146,7 +146,15 @@ def read_decisions(*, today: date) -> tuple[list[tuple[Decision, str]], list[Fau
         overview = read_overview(kbdd=kbdd)
         recent = [d for d in newest_first(overview.decisions) if d.date >= first_day]
 
-        return [(d, kbdd.call("note", base=d.base, path=d.path)["text"]) for d in recent], overview.faults
+        decisions, faults = [], list(overview.faults)
+
+        for decision in recent:
+            try:
+                decisions.append((decision, kbdd.call("note", base=decision.base, path=decision.path)["text"]))
+            except KbddToolError as error:  # one note that cannot be read must not cost the questions of the morning
+                faults.append(Fault(place=f"{decision.base}: {decision.path}", reason=to_line(error)))
+
+    return decisions, faults
 
 
 def ask_claude(
@@ -172,7 +180,7 @@ def ask_claude(
         "decisions": _take_decisions(decisions),
         "notes": _take_extra(extra),
         "asked_before": [q.text for q in questions if q.status != store.NEVER][-MAX_ASKED_BEFORE:],
-        "never_ask_about": [q.text for q in questions if q.status == store.NEVER],
+        "never_ask_about": [q.text for q in questions if q.status == store.NEVER][-MAX_ASKED_BEFORE:],
     }
     task = TASK.format(room=room, language=language)
     drafts = _run_claude(task=task, material=material, model=model, run=run)
