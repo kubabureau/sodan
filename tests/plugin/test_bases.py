@@ -48,11 +48,11 @@ def check(root):
     return subprocess.run(["kbdd", "check", str(root)], capture_output=True, text=True)
 
 
-def decision_fragment():
-    """The `base.yaml` fragment that the system's base gives for the decision type: one source for every base that declares it."""
-    text = (SYSTEM / "types" / "decision.md").read_text()
+def fragment_of(type_id):
+    """The `base.yaml` fragment that the system's base gives for a type: one source for every base that declares it."""
+    text = (SYSTEM / "types" / f"{type_id}.md").read_text()
     block = re.search(r"```yaml\n(.*?)```", text, re.S)
-    assert block, "types/decision.md holds the fragment in a yaml block"
+    assert block, f"types/{type_id}.md holds the fragment in a yaml block"
     return yaml.safe_load(block.group(1))
 
 
@@ -82,13 +82,14 @@ def test_system_base_passes_check():
 def test_starter_declares_what_a_new_user_needs():
     base = declaration(STARTER)
     assert base["name"] == "me"
-    assert [t["id"] for t in base["types"]] == ["about", "decision", "index"]
+    assert [t["id"] for t in base["types"]] == ["about", "decision", "deadline", "index"]
     assert base["bases"] == {"sodan": "sodan"}
-    assert set(base["knowledge"]) == {"README.md", "profile", "decisions"}
+    assert set(base["knowledge"]) == {"README.md", "profile", "decisions", "deadlines"}
 
 
-def test_starter_requires_what_the_decision_type_says():
-    fragment = decision_fragment()
+@pytest.mark.parametrize("type_id", ["decision", "deadline"])
+def test_starter_requires_what_the_type_says(type_id):
+    fragment = fragment_of(type_id)
     base = declaration(STARTER)
     for rule in fragment["required"]:
         assert rule in base["required"]

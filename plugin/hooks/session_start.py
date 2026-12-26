@@ -13,16 +13,18 @@ try:  # a hook must never break a session, so no import may fail it: a module of
     import contextlib
     import json
     import os
+    from datetime import date
     from pathlib import Path
 
     import sodan_state as state
     from move_sessions import move_sessions
 
-    # The kbdd client and the rule of what a decision is live in scripts/, shared with the journal script.
+    # The kbdd client and the rules of what a decision and a deadline are live in scripts/, shared with the skills' scripts.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+    from base_reader import read_overview
+    from digest import find_first, render_deadlines, render_decisions
     from kbdd_client import KbddClient, KbddUnavailable
-    from recent_decisions import recent, render
 except Exception:
     sys.exit(0)
 
@@ -56,7 +58,7 @@ def main() -> None:
     if others:
         print(f"sodan: {others} more in other folders.")
 
-    print_recent_decisions(Path(cwd))
+    print_digest(Path(cwd))
 
 
 def move_from_plugin_data() -> str:
@@ -74,16 +76,23 @@ def move_from_plugin_data() -> str:
     return ""
 
 
-def print_recent_decisions(cwd: Path) -> None:
-    """The folder's recent decisions, so advice starts from what was decided; without kbdd, one line that the memory is missing."""
+def print_digest(cwd: Path) -> None:
+    """What goes on in all bases, so advice starts from what was decided; without kbdd, one line that the memory is missing."""
     try:
         with KbddClient() as kbdd:
-            bases, decisions = recent(kbdd, cwd)
-    except KbddUnavailable as e:
-        print(f"sodan: kbdd is not reachable ({e}), so the bases are out of reach: say so before you advise from memory.")
+            overview = read_overview(kbdd, folder=cwd)
+    except KbddUnavailable as error:
+        print(f"sodan: kbdd is not reachable ({error}), so no decision and no deadline is known: say so before you advise from memory.")
         return
-    for line in render(bases, decisions):
-        print(line)
+
+    today = date.today()
+    told_today = state.read_told(day=today.isoformat())
+    lines = render_deadlines(overview=overview, today=today, told_today=told_today)
+    lines += render_decisions(overview=overview, home=overview.home, today=today)
+
+    print("\n".join(lines))
+    # After the print: a deadline counts as told only when the session has it.
+    state.remember_told(keys=find_first(overview=overview, today=today), day=today.isoformat())
 
 
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
 """The kbdd client reads kbdd's answers in both shapes: the bare text of older kbdd, and structuredContent of the MCP contract."""
 
 import json
+import os
+import stat
 import sys
+import time
 from pathlib import Path
 
 import pytest
-from kbdd_client import KbddClient, KbddToolError
+from kbdd_client import KbddClient, KbddToolError, KbddUnavailable
 
 FAKE = Path(__file__).parent / "fixtures" / "fake_kbdd.py"
 SHAPES = ["", "structured"]  # "" is older kbdd: bare text, no structuredContent
@@ -85,3 +88,37 @@ def test_a_note_comes_as_its_text(fake, shape):
     """kbdd answers `note` with the note as it is on disk, which is not JSON: a README with no front matter would break a client that parses it."""
     with fake(shape) as kbdd:
         assert kbdd.call("note", base="b", path="README.md") == {"text": NOTE}
+
+
+# --- a kbdd that fails, found on PATH as the hook finds it ------------------------------------------------------------------
+
+
+@pytest.fixture
+def fake_on_path(fake, tmp_path, monkeypatch):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    kbdd = bin_dir / "kbdd"
+    kbdd.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n')
+    kbdd.chmod(kbdd.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+
+def test_client_gives_up_at_its_deadline(fake_on_path, monkeypatch):
+    # The hook runs before the first message: a hung kbdd must cost seconds, not the session.
+    monkeypatch.setenv("FAKE_KBDD_MODE", "slow")
+    started = time.monotonic()
+    with KbddClient(timeout=0.5) as kbdd, pytest.raises(KbddUnavailable, match="did not answer"):
+        kbdd.call("bases")["bases"]
+    assert time.monotonic() - started < 3
+
+
+def test_client_reports_a_kbdd_that_exits(fake_on_path, monkeypatch):
+    monkeypatch.setenv("FAKE_KBDD_MODE", "crash")
+    with pytest.raises(KbddUnavailable), KbddClient(timeout=2) as kbdd:
+        kbdd.call("bases")["bases"]
+
+
+def test_client_reports_a_missing_kbdd(monkeypatch, tmp_path):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(KbddUnavailable, match="not found"), KbddClient() as kbdd:
+        kbdd.call("bases")["bases"]

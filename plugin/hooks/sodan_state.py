@@ -253,6 +253,27 @@ def _resolved(path: str) -> str:
         return path
 
 
+# Which deadlines a session was asked to say first today, so the next session of the day says them quietly.
+
+TOLD = "deadlines-told.json"
+
+
+def read_told(*, day: str) -> set[str]:
+    try:
+        told = json.loads((data_dir() / TOLD).read_text(encoding="utf-8"))
+        return set(told["keys"]) if told["day"] == day else set()
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()  # nothing told yet, or a damaged file: a deadline said twice is better than one not said
+
+
+def remember_told(*, keys: set[str], day: str) -> None:
+    if not keys:
+        return
+    data_dir().mkdir(parents=True, exist_ok=True)
+    told = {"day": day, "keys": sorted(keys | read_told(day=day))}
+    write_atomically(data_dir() / TOLD, json.dumps(told, ensure_ascii=False))
+
+
 def write_atomically(path: Path, text: str) -> None:
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:

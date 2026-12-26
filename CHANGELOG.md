@@ -4,6 +4,9 @@ Every release of sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+- **A session knows what goes on in all your bases, whatever folder it starts in.** The session start gives an overview of the last 7 days: the decisions of the folder's own project, and one line for each other project. Before, it listed only the bases around the folder. **The titles of every connected base are now in the context of every session,** a client's too; the session rules forbid to carry them into another project's work. Disconnect a base from kbdd to keep it out.
+- **Deadlines.** A day that must not be missed is a note of the new type `deadline` in the base it is about. Sessions mention it from 30 days before, or as early as the note says; from seven days on, and when it is past, a session begins with it once a day, until it is done or its day moves. A new starter base declares the type; an older base gets it when you write the first deadline.
+
 ## [0.5.1] - 2026-12-24
 
 - The name is written `sodan`, in lowercase, everywhere: in the documentation, in the lines the plugin prints and in its block of `~/.claude/CLAUDE.md`, which `/sodan:setup` updates. Nothing else changes; the folder `~/Documents/Sodan` keeps its name.

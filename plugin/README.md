@@ -21,13 +21,21 @@ After the plugin is installed, run `/sodan:setup` in Claude Code. Setup runs on 
 
 ## How the rules reach the main session
 
-At every session start the `SessionStart` hook prints four lines into the session's context: the sodan session id, the plugin's folder, the data folder, and the path of the session rules, [base/rules/session.md](base/rules/session.md), which the session is told to read. Then it lists the decisions of the last 7 days of the folder's bases (below). A skill cannot do this alone, because a skill loads only when it is called, and the rule "write each decision at the user's yes" must hold from the first message. Without hooks (a plain chat) the rules are not loaded, and the wrap-up skill still works from the conversation.
+At every session start the `SessionStart` hook prints four lines into the session's context: the sodan session id, the plugin's folder, the data folder, and the path of the session rules, [base/rules/session.md](base/rules/session.md), which the session is told to read. Then it gives the digest of all bases (below). A skill cannot do this alone, because a skill loads only when it is called, and the rule "write each decision at the user's yes" must hold from the first message. Without hooks (a plain chat) the rules are not loaded, and the wrap-up skill still works from the conversation.
 
-## The recent decisions at session start
+## The digest at session start
 
-The session start reads the bases in code, through `scripts/kbdd_client.py`, and prints only the result: the decision and ADR notes of the last 7 days, at most 10 lines, by the rule in `scripts/decision_notes.py` that the journal shares (the date from the file name; superseded notes left out). Dates come newest first; within a day the folder's own base comes first, then the titles A to Z, because kbdd gives no time of day. The bases are the folder's own base, the neighbours it declares, and the bases that declare it a neighbour; a base outside that set never reaches the session, so one project's base reaches another project's session only if one declares the other. A base that declares another project's base as its neighbour does list that project's decisions. The neighbours come from kbdd's `bases` answer (the field `neighbours`, kbdd 0.5.0 or later), not from the file `base.yaml`. When kbdd is missing or does not answer in 5 s, one line says that the bases are out of reach.
+The session start reads every connected base in code, through `scripts/kbdd_client.py`, and prints only the result, the same in every folder:
 
-The journal skill reads the bases the same way, through `scripts/journal.py`, over every base rather than the folder's. Reading in code rather than by one tool call per step is client-side code mode: the notes that are not needed never enter the context.
+- **The deadlines whose time has come** (`base/types/deadline.md` describes the note). One that is seven days away or nearer, or past, is marked `!`, and the session is told to begin its answer with it. That happens once a day; `~/.sodan/deadlines-told.json` remembers it. A deadline note or a base that cannot be read is named.
+- **The decisions of the last 7 days in the folder's own project,** at most five titles with their paths.
+- **One line for each other project:** its category, the number of its decisions, and the latest title. At most 20 lines.
+
+A decision is what `scripts/decision_notes.py` says, as in the journal: its date comes from the file name, and superseded notes are left out. The project and the category are those under which you file a base in kbdd (0.10.0 or later); a base that is filed nowhere stands under its own name. When kbdd is missing or does not answer in 5 s, one line says that the bases are out of reach.
+
+**Every connected base is in the digest, a client's too,** so a session in one project knows the titles of another. The session rules forbid it to carry them into that project's code, commits or messages, which a model follows and no machine enforces. A base that must stay out of all other work is not connected to the kbdd of this computer.
+
+The journal skill reads the bases the same way, through `scripts/journal.py`, with every decision rather than the last of each project. Reading in code rather than by one tool call per step is client-side code mode: the notes that are not needed never enter the context.
 
 ## The work log
 
@@ -54,11 +62,11 @@ sodan drafts the lines marked `draft` from the session and asks whether you want
 
 | Path | What it does |
 | --- | --- |
-| `base/` | sodan's system base `sodan`, a kbdd base that setup connects read-only: the session rules (`rules/session.md`: read the bases before you advise; record a decision at "yes"; suggest a panel), the rules for a note fit for retrieval, the source of the managed block of the global `CLAUDE.md`, and the decision type |
-| `starter/` | The template of a new user's first base, `me`: the types `about`, `decision` and `index`, with `sodan` as a neighbour; setup makes the user's base from it in the user's language (`scripts/starter_base.py`, the words in `starter/languages/`) |
+| `base/` | sodan's system base `sodan`, a kbdd base that setup connects read-only: the session rules (`rules/session.md`: read the bases before you advise; record a decision at "yes"; suggest a panel), the rules for a note fit for retrieval, the source of the managed block of the global `CLAUDE.md`, and the types decision and deadline |
+| `starter/` | The template of a new user's first base, `me`: the types `about`, `decision`, `deadline` and `index`, with `sodan` as a neighbour; setup makes the user's base from it in the user's language (`scripts/starter_base.py`, the words in `starter/languages/`) |
 | `.mcp.json` | Declares kbdd's MCP server (`kbdd mcp`); Claude Code names its tools `mcp__plugin_sodan_kbdd__*` |
-| `hooks/` | `SessionStart`, `SessionEnd`, `SubagentStop`; `sodan_state.py`, the state they share; `recent_decisions.py`, the session start's list |
-| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
+| `hooks/` | `SessionStart`, `SessionEnd`, `SubagentStop`; `sodan_state.py`, the state they share; `base_reader.py`, what the session start reads from kbdd; `digest.py`, the lines it makes of it |
+| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `deadline_notes.py` (what a deadline note says, and how loud it is on a day), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
 | `skills/` | `setup`, `wrap-up`, `journal`, `panel`, `interview` (the first-day interview that fills the profile of a user's base) |
 | `agents/` | the panel's role files |
 

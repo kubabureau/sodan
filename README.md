@@ -13,7 +13,8 @@ It brings a way of working with an agent: rules every session follows, the journ
 - **Reads before it advises.** Before it advises on a plan, a process or a decision, the session searches your bases and names the notes it found.
 - **Records each decision at your "yes".** A decision goes into the session's decision file the moment you accept it, with its reason and the options you rejected, so a long conversation that gets compacted loses nothing.
 - **Wraps up.** `/sodan:wrap-up` shows the recorded decisions, adds what the conversation shows was missed, lets you edit the list, and writes the accepted ones as notes in the bases they belong to: through a pull request in a base with a remote, in one commit in a base without one. If your own instructions name a work log folder, it also drafts the day's entry ([how to switch it on](plugin/README.md#the-work-log)).
-- **Shows the journal.** `/sodan:journal` lists the decisions of all your bases, newest first, and the ones still waiting to be written. A session starts with the decisions of the last 7 days of its folder's bases.
+- **Shows the journal.** `/sodan:journal` lists the decisions of all your bases, newest first, and the ones still waiting to be written. A session starts with an overview of the last 7 days in all your bases, whatever folder it starts in.
+- **Keeps your deadlines.** A day that must not be missed, such as a certificate that expires or a promise, is a note in the base it is about. Sessions mention it from 30 days before, or as early as the note says; in the last seven days, and when it is past, a session begins with it once a day, until it is dealt with.
 - **Convenes a panel.** `/sodan:panel` runs several critics on one text, plan or decision, each with its own source and mandate, and a judge who sorts their findings by what they stand on. You decide each finding.
 - **Interviews you on the first day.** `/sodan:interview` asks short questions, one at a time, and fills the profile of your base; each note is shown first and written only at your "yes".
 
@@ -21,15 +22,20 @@ It brings a way of working with an agent: rules every session follows, the journ
 
 The example is invented and shortened: a project `shop` with its own base, and one decision. `<date>` stands for a day written as year-month-day, `<session-id>` for the id Claude Code gives the session, and `<version>` for the plugin's version. The lines sodan prints have this shape; the answers of the model are its own words each time.
 
-At the start, a hook adds these lines to the session's context. They give the session its rules and the decisions of the last 7 days:
+At the start, a hook adds these lines to the session's context. They give the session its rules, the deadlines that come near and the decisions of the last 7 days in all your bases:
 
 ```text
 sodan session: <session-id>
 sodan plugin: ~/.claude/plugins/cache/kubabureau/sodan/<version>
 sodan data: ~/.sodan
 sodan rules: ~/.claude/plugins/cache/kubabureau/sodan/<version>/base/rules/session.md (read them now; they hold for this whole session)
-sodan: decisions of the last 7 days in shop, me. Read the ones on your subject before you advise on it:
-  <date>  shop  One process writes the orders  (decisions/<date>-one-process-writes-the-orders.md)
+sodan: deadlines:
+  <date>  in 20 days  The shop's domain expires  (shop: deadlines/domain.md)
+sodan: decisions of the last 7 days in all bases:
+  here, shop  1:
+    <date>  One process writes the orders  (shop: decisions/<date>-one-process-writes-the-orders.md)
+  me  2, the latest: English lessons twice a week  (<date>, me)
+sodan: this is an overview. Read a project's base before you advise on it.
 ```
 
 The session reads the bases before it advises, and records the decision at "yes":
@@ -132,7 +138,7 @@ The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each w
 
 sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in `~/.sodan/sessions` and start kbdd, a local program.
 
-What a session reads from your bases becomes part of the conversation: the titles of the recent decisions at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
+What a session reads from your bases becomes part of the conversation: the titles of recent decisions and deadlines of all your bases at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
 The network is used in four places. Setup downloads Node from nodejs.org, when the computer needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base, or of your work log's repository, and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
 
