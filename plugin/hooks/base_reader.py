@@ -18,8 +18,11 @@ from kbdd_client import KbddClient, KbddToolError, KbddUnavailable
 # Longer than any title or path a person writes, and short enough that no single one fills the context.
 MAX_TEXT = 200
 
-# Control characters, and halves of a character, which cannot be printed.
-_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
+# Control characters, invisible ones, and halves of a character, which cannot be printed.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\ufeff\ud800-\udfff]")
+
+# Every line of the hook begins with `sodan:`.
+_OWN_VOICE = re.compile(r"\bsodan[^\w\s]*\s*[:：]", re.I)
 
 
 @dataclass(frozen=True)
@@ -75,10 +78,16 @@ def find_home(*, bases: list[dict], folder: Path) -> str | None:
 
 
 def to_line(text: object, *, max_length: int = MAX_TEXT) -> str:
-    """The text on one line, without control characters, cut at `max_length`."""
+    """The text on one line, without control characters and without a word that passes for sodan's own, cut at `max_length`."""
     line = " ".join(_CONTROL.sub(" ", str(text)).split())
+    line = _OWN_VOICE.sub("sodan -", line)
 
     return line if len(line) <= max_length else line[: max_length - 1] + "…"
+
+
+def quote(text: str) -> str:
+    """A text of a note as the session sees it: in quotes, so its end is plain and it reads as data."""
+    return '"' + text.replace('"', "'") + '"'
 
 
 def _read_base(*, kbdd: KbddClient, name: str, overview: Overview) -> None:
@@ -94,9 +103,19 @@ def _read_base(*, kbdd: KbddClient, name: str, overview: Overview) -> None:
     for note in notes:
         if note.get("type") == DEADLINE_TYPE and not is_closed(note.get("status")):
             _read_deadline(kbdd=kbdd, name=name, note=note, overview=overview)
+        elif DEADLINE_TYPE in types and _is_misfiled(note):
+            reason = f"it lies among the deadlines and has the type {to_line(note.get('type'))}, so its day is not looked at"
+            overview.faults.append(Fault(place=f"{name}: {to_line(note['path'])}", reason=reason))
 
     decisions = decisions_among(notes=notes, base=name)
     overview.decisions += [replace(d, title=to_line(d.title), path=to_line(d.path)) for d in decisions]
+
+
+def _is_misfiled(note: dict) -> bool:
+    """Without `type: deadline` a note gets the default type of its base, and kbdd finds nothing wrong with it."""
+    folders = note["path"].split("/")[:-1]
+
+    return "deadlines" in folders and note.get("type") != DEADLINE_TYPE and not note["path"].endswith("README.md")
 
 
 def _read_deadline(*, kbdd: KbddClient, name: str, note: dict, overview: Overview) -> None:

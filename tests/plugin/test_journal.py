@@ -184,6 +184,15 @@ def test_titles_lists_one_base_newest_first_with_paths_and_undated_last(kbdd, ca
     ]
 
 
+def test_the_archive_lists_the_closed_decisions_alone(kbdd, capsys):
+    assert main(["titles", "--base", "internal", "--closed"]) == 0
+    archive = capsys.readouterr().out
+    assert main(["titles", "--base", "internal"]) == 0
+
+    assert "Superseded" in archive and len(archive.splitlines()) == 1
+    assert "Superseded" not in capsys.readouterr().out
+
+
 def test_titles_of_a_base_without_a_decision_type_says_so(kbdd, capsys):
     assert main(["titles", "--base", "plain"], run=FakeRunner({})) == 0
     assert capsys.readouterr().out.strip() == "plain declares no decision or adr type"
