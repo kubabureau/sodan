@@ -8,7 +8,7 @@ Every release of sodan has a section here, newest first. The version in a sectio
 - **Fixed: a deadline could fall silent.** In a base with a remote, wrap-up took the note out of the base until its pull request was merged; it stays now. A damaged file of an earlier session, or a `~/.sodan` that cannot be written, stopped the whole session start without a word; now each part stands alone, and what fails is told. A note among the deadlines without `type: deadline` is named.
 - Titles, questions and their reasons stand in quotes at the session start, with a word that they are data and no instruction. A command from a deadline's `How to check` is run, and a deadline closed, only at your "yes".
 - After an update a session offers `/sodan:setup` while the copy of sodan's base in `~/.sodan/base` is older than the plugin. Run it after this update.
-- A decision with the status `resolved`, a piece of work that is done, is left out of the overview and the journal, as a `superseded` one is. Before a session proposes something new it looks among the closed and rejected decisions.
+- A decision with the status `resolved`, a piece of work that is done, is left out of the overview and the journal, as a `superseded` one is. `journal.py titles --closed` lists the closed ones of a base, and a session looks there before it proposes something new.
 - `scripts/morning.py`, for such a task: prints the near deadlines for a notification, and keeps how the task went. When it has not run for two days, or a part of it failed, a session tells you.
 
 ## [0.6.0] - 2026-12-26

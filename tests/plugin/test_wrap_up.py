@@ -65,4 +65,4 @@ def test_a_deadline_is_not_taken_out_of_its_base_before_the_merge():
     # The session start reads the base's own tree, so a deadline that waits in a pull request would be silent.
     text = (Path(__file__).resolve().parents[2] / "plugin" / "skills" / "wrap-up" / "SKILL.md").read_text()
 
-    assert "A note of type `deadline` stays in the base's own tree while its PR is open" in text
+    assert "A note of type `deadline` stays in the base's own tree while its PR is open, and with it a changed `.kbdd/data/base.yaml`" in text

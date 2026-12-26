@@ -32,16 +32,16 @@ def declares_decisions(kbdd: KbddClient, base: str) -> bool:
     return bool({t["id"] if isinstance(t, dict) else t for t in types} & DECISION_TYPES)
 
 
-def decisions_in(kbdd: KbddClient, base: str) -> list[Decision]:
+def decisions_in(kbdd: KbddClient, base: str, *, closed: bool = False) -> list[Decision]:
     """The decisions of one base that declares a decision type, in kbdd's order."""
-    return decisions_among(notes=kbdd.call("notes", base=base)["notes"], base=base)
+    return decisions_among(notes=kbdd.call("notes", base=base)["notes"], base=base, closed=closed)
 
 
-def decisions_among(*, notes: list[dict], base: str) -> list[Decision]:
-    """The decisions among a base's notes, as kbdd's `notes` answers them."""
+def decisions_among(*, notes: list[dict], base: str, closed: bool = False) -> list[Decision]:
+    """The decisions among a base's notes, as kbdd's `notes` answers them: those that hold, or the closed ones."""
     found = []
     for note in notes:
-        if note["type"] in DECISION_TYPES and note.get("status") not in CLOSED_STATUSES:
+        if note["type"] in DECISION_TYPES and (note.get("status") in CLOSED_STATUSES) is closed:
             dated = _DATED.match(note["path"].rsplit("/", 1)[-1])
             found.append(Decision(dated.group(1) if dated else None, base, note["title"], note["path"]))
     return found

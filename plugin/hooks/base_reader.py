@@ -18,11 +18,11 @@ from kbdd_client import KbddClient, KbddToolError, KbddUnavailable
 # Longer than any title or path a person writes, and short enough that no single one fills the context.
 MAX_TEXT = 200
 
-# Control characters, and halves of a character, which cannot be printed.
-_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
+# Control characters, invisible ones, and halves of a character, which cannot be printed.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff\ud800-\udfff]")
 
 # Every line of the hook begins with `sodan:`.
-_OWN_VOICE = re.compile(r"\bsodan\s*[:：]", re.I)
+_OWN_VOICE = re.compile(r"\bsodan[^\w\s]*\s*[:：]", re.I)
 
 
 @dataclass(frozen=True)

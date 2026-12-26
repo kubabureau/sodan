@@ -6,7 +6,7 @@
 
 journal.py list [--weeks N] [--data D --session ID [--cwd DIR]]   the decisions of every base in the last N weeks (2 by default),
                                                                   the undated ones in one line, and the decisions still waiting
-journal.py titles --base NAME                                     one base's decisions with their paths, for the wrap-up's check
+journal.py titles --base NAME [--closed]                          one base's decisions with their paths, for the wrap-up's check
                                                                   of an earlier note on the same subject
 
 The journal lists every decision of every base, where the session start gives one line for a project. What counts as a decision is
@@ -47,12 +47,13 @@ def main(argv: list[str], run: Runner = subprocess.run) -> int:
     listing.add_argument("--today", type=date.fromisoformat, default=None, help=argparse.SUPPRESS)  # for the tests
     titles = commands.add_parser("titles")
     titles.add_argument("--base", required=True)
+    titles.add_argument("--closed", action="store_true", help="the archive: decisions that were replaced or are done")
     args = parser.parse_args(argv)
 
     try:
         with KbddClient(timeout=KBDD_TIMEOUT) as kbdd:
             if args.command == "titles":
-                return print_titles(kbdd, args.base)
+                return print_titles(kbdd, args.base, closed=args.closed)
             bases = kbdd.call("bases")["bases"]
             declared, decisions = read_decisions(kbdd, [b["name"] for b in bases])
     except KbddUnavailable as e:
@@ -70,12 +71,12 @@ def main(argv: list[str], run: Runner = subprocess.run) -> int:
     return 0
 
 
-def print_titles(kbdd: KbddClient, base: str) -> int:
+def print_titles(kbdd: KbddClient, base: str, *, closed: bool = False) -> int:
     try:
         if not declares_decisions(kbdd, base):
             print(f"{base} declares no decision or adr type")
             return 0
-        decisions = decisions_in(kbdd, base)
+        decisions = decisions_in(kbdd, base, closed=closed)
     except KbddToolError as e:
         print(f"kbdd refused base {base}: {e}", file=sys.stderr)
         return 2
