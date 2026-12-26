@@ -31,7 +31,7 @@ The session start reads every connected base in code, through `scripts/kbdd_clie
 - **The decisions of the last 7 days in the folder's own project,** at most five titles with their paths.
 - **One line for each other project:** its category, the number of its decisions, and the latest title. At most 20 lines.
 
-A decision is what `scripts/decision_notes.py` says, as in the journal: its date comes from the file name, and superseded notes are left out. The project and the category are those under which you file a base in kbdd (0.10.0 or later); a base that is filed nowhere, and every base of an older kbdd, such as the 0.9.0 that setup installs, stands under its own name. The whole reading has 5 s: what was read by then is told, and the bases that were not are named. When kbdd is missing, one line says that the bases are out of reach.
+A decision is what `scripts/decision_notes.py` says, as in the journal: its date comes from the file name, and closed notes, `superseded` or `resolved`, are left out. The project and the category are those under which you file a base in kbdd (0.10.0 or later); a base that is filed nowhere, and every base of an older kbdd, such as the 0.9.0 that setup installs, stands under its own name. The whole reading has 5 s: what was read by then is told, and the bases that were not are named. When kbdd is missing, one line says that the bases are out of reach.
 
 **Every connected base is in the digest, a client's too,** so a session in one project knows the titles of another. The session rules forbid it to carry them into that project's code, commits or messages, which a model follows and no machine enforces. A base that must stay out of all other work is not connected to the kbdd of this computer.
 

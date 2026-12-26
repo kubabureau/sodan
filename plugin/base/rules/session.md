@@ -14,6 +14,7 @@ The bases hold what the user already decided. The memory of the conversation doe
 - **When.** Before you advise on, propose or act on a process, the architecture, a convention or a plan.
 - **How.** Search the decision notes and the documents of the bases on that subject through kbdd (`bases`, `notes`, `note`), and name the notes you found. The session start gives an overview of all bases: which project decided something in the last 7 days, and the latest title. It says where to look, not what was decided; what is older needs the search. When a script can do the search, run it rather than many tool calls, so the notes you do not need stay out of the context.
 - **Another project.** When the talk touches a project of the overview, read its base first. What you know from one project does not go into the code, commits, pull requests, issues or messages of another, unless the user asks.
+- **Look into the archive before you propose something new.** Closed decisions, and the options that were rejected, stay in the bases and are in no list of the session start. kbdd's `notes` shows them with their status. An idea the user has rejected before is named as such, with the reason of then.
 - **"Nothing was decided" needs a search.** Say it only together with where you searched. Never say it from what you happen to remember.
 - **Without kbdd,** say that the memory is missing before you advise. Do not advise as if the bases were empty.
 

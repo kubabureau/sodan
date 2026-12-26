@@ -1,7 +1,8 @@
 """What counts as a decision in a kbdd base, and reading those notes from kbdd: one rule for the session start and the journal.
 
-A decision is a note of type `decision` or `adr` whose status is not `superseded`. Its date is the one at the start of its
-file name (`YYYY-MM-DD-…`), the day it was taken; `updated` is the day of the last edit and is never used as the date.
+A decision is a note of type `decision` or `adr` whose status is neither `superseded` (replaced) nor `resolved` (done).
+Its date is the one at the start of its file name (`YYYY-MM-DD-…`), the day it was taken;
+`updated` is the day of the last edit and is never used as the date.
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
@@ -12,6 +13,8 @@ from dataclasses import dataclass
 from kbdd_client import KbddClient, KbddToolError
 
 DECISION_TYPES = {"decision", "adr"}
+# A closed decision stays in its base as an archive and is not told as one that holds.
+CLOSED_STATUSES = {"superseded", "resolved"}
 _DATED = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
@@ -38,7 +41,7 @@ def decisions_among(*, notes: list[dict], base: str) -> list[Decision]:
     """The decisions among a base's notes, as kbdd's `notes` answers them."""
     found = []
     for note in notes:
-        if note["type"] in DECISION_TYPES and note.get("status") != "superseded":
+        if note["type"] in DECISION_TYPES and note.get("status") not in CLOSED_STATUSES:
             dated = _DATED.match(note["path"].rsplit("/", 1)[-1])
             found.append(Decision(dated.group(1) if dated else None, base, note["title"], note["path"]))
     return found

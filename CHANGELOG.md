@@ -5,6 +5,7 @@ Every release of sodan has a section here, newest first. The version in a sectio
 ## [Unreleased]
 
 - **Claude asks you, not only you Claude.** `scripts/questions.py ask` looks over the decisions of the last two days, with your goals or a diary if you give them, and brings up to three questions about what you did not say, each with its reason. The first session of a day brings them up after its answer; you answer there, or say that a subject is never to be asked about. No more than three wait at a time, and one without an answer lapses after a week. It is one request to Claude a day, and only when you run it: sodan installs no schedule. The README shows how to run it each morning.
+- A decision with the status `resolved`, a piece of work that is done, is left out of the overview and the journal, as a `superseded` one is. Before a session proposes something new it looks among the closed and rejected decisions.
 - `scripts/morning.py`, for such a task: prints the near deadlines for a notification, and keeps how the task went. When it has not run for two days, or a part of it failed, a session tells you.
 
 ## [0.6.0] - 2026-12-26

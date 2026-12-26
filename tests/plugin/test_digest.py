@@ -271,6 +271,14 @@ def test_only_open_deadlines_are_opened(world):
     assert found.faults == []
 
 
+@pytest.mark.parametrize("status", ["superseded", "resolved"])
+def test_a_closed_decision_is_not_told(world, status):
+    world["data"]["notes"]["kite-public"][0]["status"] = status
+    save(world["folder"], world["data"])
+
+    assert [d.title for d in read().decisions] == ["The garden has a gate"]
+
+
 def test_a_base_without_decisions_and_deadlines_is_not_asked_for_its_notes(world):
     # The fake has no notes for `plain`, so asking would be a fault; a real one may hold thousands.
     assert "plain" not in [fault.place for fault in read().faults]
