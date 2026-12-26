@@ -65,21 +65,24 @@ def render_questions(*, questions: list[Question], told_today: set[str]) -> list
     if not questions:
         return []
 
-    if all(question.key in told_today for question in questions):
-        numbers = ", ".join(str(question.number) for question in questions)
-        count = "1 question" if len(questions) == 1 else f"{len(questions)} questions"
+    new = [question for question in questions if question.key not in told_today]
+    told = [str(question.number) for question in questions if question.key in told_today]
+    lines = []
 
-        return [f"sodan: {count} of Claude wait: {numbers}. Tell them when the user asks for them."]
+    if new:
+        lines.append("sodan: Claude looked over the work and asks. Bring these up once, after your answer to the user's own message:")
+        lines += [f"  {question.number}. {question.text}  (why Claude asks: {question.reason})" for question in new]
 
-    lines = ["sodan: Claude looked over the work this morning and asks. Bring these up once, after your answer to the user's own message:"]
-    lines += [f"  {question.number}. {question.text}  (why Claude asks: {question.reason})" for question in questions]
+    if told:
+        count = "1 question of Claude, told today, still waits" if len(told) == 1 else f"{len(told)} questions of Claude, told today, still wait"
+        lines.append(f"sodan: {count}: {', '.join(told)}. `questions.py list` prints them when the user asks.")
 
     return lines
 
 
-def render_morning(*, report: dict | None, today: date) -> list[str]:
-    """One line when the morning task stopped running or a part of it failed. Without a report the user has no such task."""
-    if report is None:
+def render_morning(*, report: dict | None, today: date, told_today: set[str]) -> list[str]:
+    """One line a day when the morning task stopped running or a part of it failed. Without a report the user has no such task."""
+    if report is None or find_morning_key(report) in told_today:
         return []
 
     if (today - date.fromisoformat(report["ran_on"])).days > MAX_MORNINGS_MISSED:
@@ -89,6 +92,10 @@ def render_morning(*, report: dict | None, today: date) -> list[str]:
         return [f"sodan: the morning task of {report['ran_on']} failed in: {', '.join(report['failed'])}. Tell the user, and offer to look why."]
 
     return []
+
+
+def find_morning_key(report: dict) -> str:
+    return f"morning {report['ran_on']}: {', '.join(report['failed'])}"
 
 
 def find_first(*, overview: Overview, today: date) -> set[str]:

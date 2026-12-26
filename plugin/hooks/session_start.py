@@ -23,9 +23,9 @@ try:  # a hook must never break a session, so no import may fail it: a module of
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
     from base_reader import read_overview, to_line
-    from digest import find_first, render_deadlines, render_decisions, render_morning, render_questions
+    from digest import find_first, find_morning_key, render_deadlines, render_decisions, render_morning, render_questions
     from kbdd_client import KbddClient, KbddUnavailable
-    from question_store import DamagedStore, find_open, read_questions
+    from question_store import DamagedStore, find_open, read_store
 except Exception:
     sys.exit(0)
 
@@ -100,21 +100,24 @@ def print_digest(cwd: Path) -> None:
 
 
 def print_morning() -> None:
-    """What the user's morning task left: its questions, and whether it still runs."""
+    """What the user's morning task left: whether it still runs, and its questions."""
     today = date.today()
-    lines = render_morning(report=state.read_morning(), today=today)
-    waiting = []
+    told_today = state.read_told(day=today.isoformat())
+    report = state.read_morning()
+    lines = render_morning(report=report, today=today, told_today=told_today)
+    keys = {find_morning_key(report)} if lines else set()
 
     try:
-        waiting = find_open(questions=read_questions(state.data_dir()), today=today)
-        lines += render_questions(questions=waiting, told_today=state.read_told(day=today.isoformat()))
+        waiting = find_open(questions=read_store(state.data_dir()).questions, today=today)
+        lines += render_questions(questions=waiting, told_today=told_today)
+        keys |= {question.key for question in waiting}
     except DamagedStore as error:
         lines.append(f"sodan: the questions of Claude are not known: {to_line(error)}")
 
     if lines:
         print("\n".join(lines))
 
-    state.remember_told(keys={question.key for question in waiting}, day=today.isoformat())
+    state.remember_told(keys=keys, day=today.isoformat())
 
 
 if __name__ == "__main__":

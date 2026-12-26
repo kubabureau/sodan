@@ -52,8 +52,8 @@ Let `launchd`, `cron` or a systemd timer run the three each morning, with `claud
 
 - **At most three questions wait,** and Claude is asked once a day at most. Without an answer a question lapses after a week.
 - **The first session of a day brings them up** after its answer to your own message; later ones only know that they wait.
-- **"Never ask me that"** closes the subject: the question stays in `~/.sodan/questions.json`, and Claude is told to keep away from it. `--extra` texts are cut at 12,000 characters each.
-- **The Claude that asks has nothing to act with:** no tools, no settings, no MCP servers and an empty folder, because a note may hold words that read like an instruction. What it writes stays on one line.
+- **"Never ask me that"** closes the subject: the question stays in `~/.sodan/questions.json`, and Claude is told to keep away from it. `--extra` texts are cut at 30,000 characters each and 80,000 together, and the script says which.
+- **The Claude that asks has nothing to act with:** no tools, no settings, no tool of an MCP server and an empty folder, because a note may hold words that read like an instruction. What it writes stays on one line.
 
 ## The work log
 

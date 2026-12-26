@@ -131,7 +131,7 @@ sodan is free. It costs tokens of your Claude plan, as any session does:
 
 - **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 300 for the digest of 42 bases, seven of whose projects decided something that week. kbdd's tool descriptions and sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes about 1 s with 42 bases.
 - **A skill, when you call it:** about 5,000 tokens for a wrap-up, about 4,000 for the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
-- **The questions of the morning,** if you switch them on: one request a day, up to about 30,000 tokens of your decisions and the texts you add.
+- **The questions of the morning,** if you switch them on: one request a day, at most about 40,000 tokens: your decisions, and the texts you add.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
 
 The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each was counted and what each part of the plugin does.
@@ -142,7 +142,7 @@ sodan has no server, no account and no telemetry: nothing is sent to its author.
 
 What a session reads from your bases becomes part of the conversation: the titles of recent decisions and deadlines of all your bases at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
-The questions of the morning, when you run them, send the text of your decisions of the last two days, and the files you name, to Claude through your own Claude Code.
+The questions of the morning, when you run them, send the text of your decisions of the last two days, the files you name and the earlier questions to Claude through your own Claude Code.
 
 Beside that, the network is used in four places. Setup downloads Node from nodejs.org, when the computer needs one, and kbdd from npm. A wrap-up pushes the `journal/` branch to the remote of your own base, or of your work log's repository, and opens the pull request there, with `git` and `gh`; it writes a handover issue to your tracker only when your own rules ask for one. The journal asks `gh` for the open pull requests of your bases. A panel's roles are subagents of your Claude Code session, and two of them, facts and the judge, may read web pages.
 
