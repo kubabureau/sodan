@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A stand-in for `kbdd mcp` in the plugin's tests: answers MCP over stdio from a JSON file, so no test needs kbdd installed.
 
-FAKE_KBDD_DATA names the file: {"bases": [...], "vocabulary": {base: {...}}, "notes": {base: [...]}, "note": {base: {path: text}}}.
+FAKE_KBDD_DATA names the file: {"bases": [...], "vocabulary": {base: {...}}, "notes": {base: [...]}, "note": {base: {path: text}}};
+"hang" beside them names a base whose notes are never answered.
 FAKE_KBDD_MODE changes the behaviour: "slow" never answers a tool call, "crash" exits at once, "error" marks every tool result isError.
 FAKE_KBDD_SHAPE picks the answer's shape: unset is older kbdd (bare text); "structured" is the MCP contract (a list wrapped under the tool's
 name, as structuredContent and as its text); "split" sends that structuredContent with a text of "[]", to show which one the client reads.
@@ -30,6 +31,8 @@ def main() -> None:
             if mode == "slow":
                 time.sleep(60)
             name, args = msg["params"]["name"], msg["params"].get("arguments", {})
+            if name == "notes" and args.get("base") == data.get("hang"):
+                time.sleep(60)
             if name == "note":
                 # kbdd answers `note` with the note as it is on disk: plain text, never JSON, in either shape.
                 text = data.get("note", {}).get(args.get("base"), {}).get(args.get("path"))

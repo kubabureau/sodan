@@ -6,6 +6,7 @@ marketplace is removed, and with it every decision not yet written. Layout:
 
     sessions/<session-id>/decisions.jsonl   one JSON object per decision, lesson or open question
     sessions/<session-id>/meta.json         cwd, started_at, ended_at, transcript_path
+    deadlines-told.json                     the deadlines a session was asked to say first today
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
@@ -146,7 +147,7 @@ class SessionSummary:
 def pending_sessions(cwd: str, exclude: str) -> tuple[list[SessionSummary], int]:
     """Ended sessions with unwritten entries: those of this folder (oldest first, at most three), and a count of the rest.
 
-    A session of another folder is only counted, so one project's work never surfaces inside another.
+    A session of another folder is only counted, so a session is offered only the wrap-ups of its own project.
     A session killed with SIGKILL never runs its end hook, so a session without `ended_at` counts as ended too when its
     session log has been quiet for QUIET_MINUTES or is gone: an entry is made after a message, so its log did exist.
     """

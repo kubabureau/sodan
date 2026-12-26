@@ -22,7 +22,7 @@ try:  # a hook must never break a session, so no import may fail it: a module of
     # The kbdd client and the rules of what a decision and a deadline are live in scripts/, shared with the skills' scripts.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-    from base_reader import read_overview
+    from base_reader import read_overview, to_line
     from digest import find_first, render_deadlines, render_decisions
     from kbdd_client import KbddClient, KbddUnavailable
 except Exception:
@@ -80,9 +80,10 @@ def print_digest(cwd: Path) -> None:
     """What goes on in all bases, so advice starts from what was decided; without kbdd, one line that the memory is missing."""
     try:
         with KbddClient() as kbdd:
-            overview = read_overview(kbdd, folder=cwd)
-    except KbddUnavailable as error:
-        print(f"sodan: kbdd is not reachable ({error}), so no decision and no deadline is known: say so before you advise from memory.")
+            overview = read_overview(kbdd=kbdd, folder=cwd)
+    except Exception as error:  # not only a kbdd that is away: a digest that is missing without a word reads as "nothing to tell"
+        what = "kbdd is not reachable" if isinstance(error, KbddUnavailable) else "the bases could not be read"
+        print(f"sodan: {what} ({to_line(error)}), so no decision and no deadline is known: say so before you advise from memory.")
         return
 
     today = date.today()
