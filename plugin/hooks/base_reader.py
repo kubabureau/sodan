@@ -74,11 +74,11 @@ def find_home(*, bases: list[dict], folder: Path) -> str | None:
     return max(around, key=lambda name: len(roots[name].parts), default=None)
 
 
-def to_line(text: object) -> str:
-    """The text on one line, without control characters, cut at MAX_TEXT."""
+def to_line(text: object, *, max_length: int = MAX_TEXT) -> str:
+    """The text on one line, without control characters, cut at `max_length`."""
     line = " ".join(_CONTROL.sub(" ", str(text)).split())
 
-    return line if len(line) <= MAX_TEXT else line[: MAX_TEXT - 1] + "…"
+    return line if len(line) <= max_length else line[: max_length - 1] + "…"
 
 
 def _read_base(*, kbdd: KbddClient, name: str, overview: Overview) -> None:

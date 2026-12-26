@@ -4,6 +4,9 @@ Every release of sodan has a section here, newest first. The version in a sectio
 
 ## [Unreleased]
 
+- **Claude asks you, not only you Claude.** `scripts/questions.py ask` looks over the decisions of the last two days, with your goals or a diary if you give them, and brings up to three questions about what you did not say, each with its reason. The first session of a day brings them up after its answer; you answer there, or say that a subject is never to be asked about. No more than three wait at a time, and one without an answer lapses after a week. It is one request to Claude a day, and only when you run it: sodan installs no schedule. The README shows how to run it each morning.
+- `scripts/morning.py`, for such a task: prints the near deadlines for a notification, and keeps how the task went. When it has not run for two days, or a part of it failed, a session tells you.
+
 ## [0.6.0] - 2026-12-26
 
 - **A session knows what goes on in all your bases, whatever folder it starts in.** The session start gives an overview of the last 7 days: the decisions of the folder's own project, and one line for each other project. Before, it listed only the bases around the folder. **The titles of every connected base are now in the context of every session,** a client's too; the session rules forbid to carry them into another project's work. Disconnect a base from kbdd to keep it out.

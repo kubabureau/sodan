@@ -37,6 +37,24 @@ A decision is what `scripts/decision_notes.py` says, as in the journal: its date
 
 The journal skill reads the bases the same way, through `scripts/journal.py`, with every decision rather than the last of each project. Reading in code rather than by one tool call per step is client-side code mode: the notes that are not needed never enter the context.
 
+## The questions of the morning
+
+Claude knows only what is written down, and does not think about your work between sessions. `scripts/questions.py ask` has it look over the decisions of the last two days and ask about what you did not say. It is off until something runs it; sodan installs no schedule.
+
+```bash
+sodan=$(jq -r '.plugins["sodan@kubabureau"][0].installPath' ~/.claude/plugins/installed_plugins.json)
+"$sodan/scripts/questions.py" ask --language en --extra ~/notes/goals.md   # texts that belong to the picture
+"$sodan/scripts/morning.py" deadlines                                      # the near ones, for a notification
+"$sodan/scripts/morning.py" report                                         # or: report --failed questions
+```
+
+Let `launchd`, `cron` or a systemd timer run the three each morning, with `claude`, `kbdd` and `node` on its `PATH`. After the first `report` a session tells you when the task has not run for two days; remove `~/.sodan/morning.json` when you take the task away.
+
+- **At most three questions wait,** and Claude is asked once a day at most. Without an answer a question lapses after a week.
+- **The first session of a day brings them up** after its answer to your own message; later ones only know that they wait.
+- **"Never ask me that"** closes the subject: the question stays in `~/.sodan/questions.json`, and Claude is told to keep away from it. `--extra` texts are cut at 12,000 characters each.
+- **The Claude that asks has nothing to act with:** no tools, no settings, no MCP servers and an empty folder, because a note may hold words that read like an instruction. What it writes stays on one line.
+
 ## The work log
 
 Wrap-up can draft an entry of a work log, the story that git and the decision notes do not keep. It is off until your own instructions, for example `~/.claude/CLAUDE.md`, name a folder and the subjects it is for:
@@ -66,7 +84,7 @@ sodan drafts the lines marked `draft` from the session and asks whether you want
 | `starter/` | The template of a new user's first base, `me`: the types `about`, `decision`, `deadline` and `index`, with `sodan` as a neighbour; setup makes the user's base from it in the user's language (`scripts/starter_base.py`, the words in `starter/languages/`) |
 | `.mcp.json` | Declares kbdd's MCP server (`kbdd mcp`); Claude Code names its tools `mcp__plugin_sodan_kbdd__*` |
 | `hooks/` | `SessionStart`, `SessionEnd`, `SubagentStop`; `sodan_state.py`, the state they share; `base_reader.py`, what the session start reads from kbdd; `digest.py`, the lines it makes of it |
-| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `deadline_notes.py` (what a deadline note says, and how loud it is on a day), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
+| `scripts/` | `decisions.py` (the session's decision file), `stream.py` (a panel's stream), `journal.py` (the journal's list and one base's decision titles), `kbdd_client.py` (a small MCP client to kbdd), `decision_notes.py` (what counts as a decision note), `deadline_notes.py` (what a deadline note says, and how loud it is on a day), `questions.py` and `question_store.py` (the questions Claude asks, and where they wait), `morning.py` (for a task that runs each morning), `sections.py` (a base's section headings by id), `starter_base.py` (makes a starter base in the user's language), `setup.py` with its `setup_*.py` steps (what sodan needs on the user's computer, shown as a plan and applied at the user's "yes") |
 | `skills/` | `setup`, `wrap-up`, `journal`, `panel`, `interview` (the first-day interview that fills the profile of a user's base) |
 | `agents/` | the panel's role files |
 
