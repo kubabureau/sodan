@@ -44,7 +44,11 @@ The plugin `sodan` works inside Claude Code: the journal, the panel, the intervi
 
 **Decision note**: a kbdd note of type `decision` (or `adr`, in a base that keeps ADRs) in the base a decision belongs to: what was decided, the reason, the options rejected, and the session it came from. What the journal shows.
 
-**Recent decisions**: the decision notes of the last 7 days that the session start lists, from the bases the session's folder sees: the folder's own base, the neighbours it declares, and the bases that declare it a neighbour. At most 10 lines; the journal lists the rest.
+**Digest**: what the session start tells of all bases, in whatever folder the session begins: the deadlines whose time has come, the decisions of the last 7 days in the folder's own project, and one line for each other project. It says where something new is; the session reads the base for what it says. The journal lists every decision.
+
+**Deadline**: a kbdd note of type `deadline` in the base it is about: a day that must not be missed, what happens then, what to do and how to check it. Not the time limit of a call, which is a timeout.
+
+**Project**: what the user files bases under in kbdd, with a category such as tools or clients. A base that is filed nowhere is a project of its own.
 
 **Journal**: the view over the decision notes of all bases, newest first, with the decisions still waiting to be written; the skill `sodan:journal` prints it. A view, not a store.
 

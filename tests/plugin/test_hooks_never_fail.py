@@ -22,7 +22,14 @@ HOOKS = sorted(
 )
 # The plugin's modules each hook imports, by the path under the plugin.
 IMPORTS = {
-    "hooks/session_start.py": ["hooks/sodan_state.py", "hooks/recent_decisions.py", "scripts/kbdd_client.py", "scripts/decision_notes.py"],
+    "hooks/session_start.py": [
+        "hooks/sodan_state.py",
+        "hooks/base_reader.py",
+        "hooks/digest.py",
+        "scripts/kbdd_client.py",
+        "scripts/decision_notes.py",
+        "scripts/deadline_notes.py",
+    ],
     "hooks/session_end.py": ["hooks/sodan_state.py"],
     "hooks/subagent_stop.py": ["hooks/sodan_state.py"],
 }

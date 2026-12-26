@@ -27,12 +27,16 @@ DEFAULT_HEADINGS = {
     "source": "Source",
     "closed-by": "Closed by",
     "words": "In my words",
+    "what-happens": "What happens",
+    "what-to-do": "What to do",
+    "how-to-check": "How to check",
 }
 
 # The sections sodan writes into a note of each type. `closed-by` is asked of any superseded note, so every type needs it.
 _WRITTEN = {
     "decision": ("decision", "reason", "options-rejected", "source"),
     "about": ("words",),
+    "deadline": ("what-happens", "what-to-do", "how-to-check"),
 }
 _FOR_EVERY_TYPE = ("closed-by",)
 

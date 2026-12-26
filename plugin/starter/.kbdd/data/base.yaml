@@ -19,6 +19,10 @@ types:
   # where it was decided. The type is described in sodan's base, types/decision.md.
   - id: decision
     label: Decisions
+  # One day that must not be missed: a key that expires, a promise, a document.
+  # The type is described in sodan's base, types/deadline.md.
+  - id: deadline
+    label: Deadlines
   # Entry points: the README.
   - id: index
     label: Indexes
@@ -40,6 +44,15 @@ required:
   - when: {type: decision}
     section: Source
     id: source
+  - when: {type: deadline}
+    section: What happens
+    id: what-happens
+  - when: {type: deadline}
+    section: What to do
+    id: what-to-do
+  - when: {type: deadline}
+    section: How to check
+    id: how-to-check
   # A profile note keeps the user's own words, as dated quotes, under the summary.
   - when: {type: about}
     section: In my words
@@ -55,6 +68,7 @@ knowledge:
   - README.md
   - profile
   - decisions
+  - deadlines
 
 # sodan's system base: a note here may link to a rule there.
 bases:
