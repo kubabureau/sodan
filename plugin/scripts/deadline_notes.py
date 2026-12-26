@@ -85,6 +85,10 @@ def parse_deadline(*, text: str, base: str, title: str, path: str) -> ParsedDead
 
     deadline = Deadline(due=due, warn_days=warn_days, quiet_until=quiet_until, base=base, title=title, path=path)
 
+    # A key such as `warn` would be passed over, and the deadline told too late.
+    known = {_simplify(name) for name in ("warn_days", "quiet_until")}
+    faults += [f"`{key}` is no field; write `warn_days` or `quiet_until`" for key in fields if key.startswith(("warn", "quiet")) and key not in known]
+
     return ParsedDeadline(deadline=deadline, faults=tuple(faults))
 
 

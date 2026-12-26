@@ -56,7 +56,14 @@ def test_a_note_without_a_readable_day_is_refused(front_matter, field):
 
 
 @pytest.mark.parametrize(
-    ("line", "field"), [("warn_days: a month", "warn_days"), ("warn_days: -3", "warn_days"), ("quiet_until: later", "quiet_until")]
+    ("line", "field"),
+    [
+        ("warn_days: a month", "warn_days"),
+        ("warn_days: -3", "warn_days"),
+        ("quiet_until: later", "quiet_until"),
+        ("warn: 90", "warn"),
+        ("warn_day: 90", "warn_days"),
+    ],
 )
 def test_a_bad_optional_field_is_named_and_does_not_hide_the_day(line, field):
     found = parse(f"due: 2027-03-04\n{line}\n")

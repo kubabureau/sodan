@@ -77,21 +77,22 @@ def move_from_plugin_data() -> str:
 
 
 def print_digest(cwd: Path) -> None:
-    """What goes on in all bases, so advice starts from what was decided; without kbdd, one line that the memory is missing."""
+    """What goes on in all bases, so advice starts from what was decided; when that fails, one line that the memory is missing."""
+    today = date.today()
+
     try:
         with KbddClient() as kbdd:
             overview = read_overview(kbdd=kbdd, folder=cwd)
+
+        told_today = state.read_told(day=today.isoformat())
+        lines = render_deadlines(overview=overview, today=today, told_today=told_today)
+        lines += render_decisions(overview=overview, home=overview.home, today=today)
+        print("\n".join(lines))
     except Exception as error:  # not only a kbdd that is away: a digest that is missing without a word reads as "nothing to tell"
         what = "kbdd is not reachable" if isinstance(error, KbddUnavailable) else "the bases could not be read"
         print(f"sodan: {what} ({to_line(error)}), so no decision and no deadline is known: say so before you advise from memory.")
         return
 
-    today = date.today()
-    told_today = state.read_told(day=today.isoformat())
-    lines = render_deadlines(overview=overview, today=today, told_today=told_today)
-    lines += render_decisions(overview=overview, home=overview.home, today=today)
-
-    print("\n".join(lines))
     # After the print: a deadline counts as told only when the session has it.
     state.remember_told(keys=find_first(overview=overview, today=today), day=today.isoformat())
 

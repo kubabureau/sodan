@@ -1,6 +1,7 @@
 """Reads from kbdd what the digest of the session start tells: the project of every base, its decisions and its open deadlines.
 
-One base that fails hides no other: what could not be read is named as a fault, because a deadline may stand in it. Text from a
+One base that fails hides no other, and one that hangs hides only those after it, since the whole reading has one time limit.
+What could not be read is named as a fault, because a deadline may stand in it. Text from a
 base is put on one line here, since the hook prints it into the context of a model, where a line of its own could pass for sodan's.
 """
 
@@ -17,7 +18,8 @@ from kbdd_client import KbddClient, KbddToolError, KbddUnavailable
 # Longer than any title or path a person writes, and short enough that no single one fills the context.
 MAX_TEXT = 200
 
-_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+# Control characters, and halves of a character, which cannot be printed.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
 
 
 @dataclass(frozen=True)

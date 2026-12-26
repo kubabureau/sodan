@@ -62,7 +62,9 @@ def render_decisions(*, overview: Overview, home: str | None, today: date) -> li
     recent = [d for d in newest_first(overview.decisions, first_base=home) if d.date >= first_day]
 
     if not recent:
-        return [f"sodan: no decisions in the last {DAYS} days in any base."]
+        where = "the bases that were read" if overview.faults else "any base"
+
+        return [f"sodan: no decisions in the last {DAYS} days in {where}."]
 
     # The decisions come newest first, so the projects do too.
     by_project: dict[Project, list[Decision]] = {}

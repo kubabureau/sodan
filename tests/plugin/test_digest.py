@@ -115,6 +115,12 @@ def test_without_any_recent_decision_one_line_says_so():
     assert render_decisions(overview=overview(), home=None, today=TODAY) == ["sodan: no decisions in the last 7 days in any base."]
 
 
+def test_a_base_that_was_not_read_is_not_said_to_be_without_decisions():
+    lines = render_decisions(overview=overview(faults=[Fault(place="garden", reason="x")]), home=None, today=TODAY)
+
+    assert lines == ["sodan: no decisions in the last 7 days in the bases that were read."]
+
+
 def test_without_any_base_the_session_is_told_that_there_is_no_memory():
     assert render_decisions(overview=Overview(), home=None, today=TODAY) == ["sodan: no base is connected to kbdd, so there is no memory yet."]
 
@@ -400,6 +406,15 @@ def test_a_damaged_memory_of_what_was_told_says_it_again(sodan_data):
     for damaged in ("{", "[]", '{"day": "2026-12-10"}', '{"day": "2026-12-10", "keys": 1}'):
         (sodan_data / state.TOLD).write_text(damaged)
         assert state.read_told(day="2026-12-10") == set()
+
+
+def test_a_title_that_cannot_be_printed_costs_no_other_line(world, sodan_data):
+    world["data"]["notes"]["kite-public"][0]["title"] = "bad \ud800 title"
+    save(world["folder"], world["data"])
+
+    out = start(world["folder"])
+
+    assert "bad title" in out and "The domain ends" in out
 
 
 def test_a_list_of_bases_that_kbdd_refuses_is_said_and_not_passed_over(world, sodan_data, monkeypatch):
