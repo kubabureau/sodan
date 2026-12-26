@@ -91,6 +91,7 @@ def test_entry_time_is_local_with_offset(sodan_data):
     assert stamp.date() == datetime.now().astimezone().date()
 
 
+RULES = PLUGIN / "base" / "rules" / "session.md"
 WRAP_UP = PLUGIN / "skills" / "wrap-up" / "SKILL.md"
 
 
@@ -114,3 +115,15 @@ def test_handover_follows_the_users_rules_for_its_form():
     hand_over = WRAP_UP.read_text().split("## 5. Hand over", 1)[1]
     assert "title, language and sections" in hand_over
     assert '"Left open"' not in hand_over
+
+
+def test_what_is_known_from_another_project_stays_out_of_this_one():
+    # Since the digest shows every base in every folder, this rule is what keeps one client's name out of another's commits.
+    text = RULES.read_text()
+    assert "does not go into the code, commits, pull requests, issues or messages of another" in text
+
+
+def test_the_rules_say_how_a_deadline_is_written_told_and_closed():
+    text = RULES.read_text()
+    for part in ("types/deadline.md", "`save_note`", "marks a deadline with `!`", "`status: done`", "`quiet_until`", "`How to check`"):
+        assert part in text, part

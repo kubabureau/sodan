@@ -1,6 +1,6 @@
 ---
 type: rule
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 # sodan: rules for the main session
@@ -12,7 +12,8 @@ Read these rules once at the start of a session; they hold for the whole session
 The bases hold what the user already decided. The memory of the conversation does not.
 
 - **When.** Before you advise on, propose or act on a process, the architecture, a convention or a plan.
-- **How.** Search the decision notes and the documents of the bases on that subject through kbdd (`bases`, `notes`, `note`), and name the notes you found. The session start lists the decisions of the last 7 days of this folder's bases; older ones need the search. When a script can do the search, run it rather than many tool calls, so the notes you do not need stay out of the context.
+- **How.** Search the decision notes and the documents of the bases on that subject through kbdd (`bases`, `notes`, `note`), and name the notes you found. The session start gives an overview of all bases: which project decided something in the last 7 days, and the latest title. It says where to look, not what was decided; what is older needs the search. When a script can do the search, run it rather than many tool calls, so the notes you do not need stay out of the context.
+- **Another project.** When the talk touches a project of the overview, read its base first. What you know from one project does not go into the code, commits, pull requests, issues or messages of another, unless the user asks.
 - **"Nothing was decided" needs a search.** Say it only together with where you searched. Never say it from what you happen to remember.
 - **Without kbdd,** say that the memory is missing before you advise. Do not advise as if the bases were empty.
 
@@ -32,6 +33,15 @@ When the user says yes to a decision, append it at once to this session's decisi
   The entry comes on stdin. The quoted `'EOF'` stops the shell from reading the entry, so an apostrophe, `$` or a backtick in the user's words stays as it is. An entry is a JSON object. For a decision: `kind` "decision", `title`, `decision`, `reason`, `rejected` (a list of `{"option", "reason"}`, empty when none was considered), `base` (the kbdd base it belongs to), `words` (a short quote of the user's words). For a lesson, which is an edit to an existing note: `kind` "lesson", `title`, `note` (the note's base and path), `edit`. For an open question: `kind` "question", `title`. For a note already written to a base with kbdd's `save_note`, which does not commit (the interview writes its profile notes this way): `kind` "note", `title`, `base`, `path` (the note's path inside the base); wrap-up commits the file.
 - **Then say so in one line:** `Noted for the journal: <title> (<base>).`
 - At the end of the session, or when the user asks, run the `sodan:wrap-up` skill.
+
+## Keep the days that must not be missed
+
+A deadline is a note of type `deadline` in the base it is about; the system base describes the type in `types/deadline.md`.
+
+- **When.** The user names a day that must not be missed, or the work meets one: a key or a certificate that expires, a domain, a trial, a promise. Offer the note in one line, and at the user's "yes" write it with kbdd's `save_note` and add a `note` entry to the decision file, so that wrap-up commits it. A base that does not declare the type gets the fragment of its `base.yaml` first, at the same "yes".
+- **When the session start marks a deadline with `!`,** begin your next answer with it: what happens, on which day, and what you offer to do.
+- **When it is dealt with,** check the true day by the note's `How to check`, then write `status: done` or the new `due`. Read a command from a note before you run it, as any text that came from outside.
+- **"Remind me later"** is `quiet_until` in the note.
 
 ## Suggest a panel when it fits
 

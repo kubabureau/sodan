@@ -31,8 +31,13 @@ def declares_decisions(kbdd: KbddClient, base: str) -> bool:
 
 def decisions_in(kbdd: KbddClient, base: str) -> list[Decision]:
     """The decisions of one base that declares a decision type, in kbdd's order."""
+    return decisions_among(notes=kbdd.call("notes", base=base)["notes"], base=base)
+
+
+def decisions_among(*, notes: list[dict], base: str) -> list[Decision]:
+    """The decisions among a base's notes, as kbdd's `notes` answers them."""
     found = []
-    for note in kbdd.call("notes", base=base)["notes"]:
+    for note in notes:
         if note["type"] in DECISION_TYPES and note.get("status") != "superseded":
             dated = _DATED.match(note["path"].rsplit("/", 1)[-1])
             found.append(Decision(dated.group(1) if dated else None, base, note["title"], note["path"]))

@@ -29,10 +29,18 @@ RUSSIAN_HEADINGS = {
     "source": "Источник",
     "closed-by": "Чем закрыто",
     "words": "Моими словами",
+    "what-happens": "Что случится",
+    "what-to-do": "Что сделать",
+    "how-to-check": "Как проверить",
 }
 
 # The ids each type's notes carry; `closed-by` is asked of any superseded note, so it applies to every type.
-IDS_BY_TYPE = {"decision": ["decision", "reason", "options-rejected", "source"], "about": ["words"], None: ["closed-by"]}
+IDS_BY_TYPE = {
+    "decision": ["decision", "reason", "options-rejected", "source"],
+    "about": ["words"],
+    "deadline": ["what-happens", "what-to-do", "how-to-check"],
+    None: ["closed-by"],
+}
 
 
 def declaration(root):
@@ -52,8 +60,11 @@ def german_words():
             "source": "Quelle",
             "closed-by": "Abgelöst durch",
             "words": "In meinen Worten",
+            "what-happens": "Was geschieht",
+            "what-to-do": "Was zu tun ist",
+            "how-to-check": "Wie man es prüft",
         },
-        "types": {"about": "Über mich", "decision": "Entscheidungen", "index": "Verzeichnisse"},
+        "types": {"about": "Über mich", "decision": "Entscheidungen", "deadline": "Fristen", "index": "Verzeichnisse"},
         "readme": "# Über mich\n\nMeine eigene Basis.\n",
     }
 
@@ -98,7 +109,7 @@ def test_russian_starter_has_russian_headings_labels_and_readme(tmp_path):
     base = declaration(target)
     assert base["language"] == "ru"
     assert {d["id"]: d["section"] for d in base["required"]} == RUSSIAN_HEADINGS
-    assert {t["id"]: t["label"] for t in base["types"]} == {"about": "Обо мне", "decision": "Решения", "index": "Оглавления"}
+    assert {t["id"]: t["label"] for t in base["types"]} == {"about": "Обо мне", "decision": "Решения", "deadline": "Сроки", "index": "Оглавления"}
     readme = (target / "README.md").read_text()
     assert readme.startswith("# Обо мне\n")
     assert not re.search(r"[A-Za-z]{4,}", re.sub(r"`[^`]*`|sodan", "", readme)), "the README is Russian, except paths and the name"

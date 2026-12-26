@@ -9,8 +9,8 @@ journal.py list [--weeks N] [--data D --session ID [--cwd DIR]]   the decisions 
 journal.py titles --base NAME                                     one base's decisions with their paths, for the wrap-up's check
                                                                   of an earlier note on the same subject
 
-The journal reads every base, another project's included: the user asks for it, unlike the session start's list, which keeps to the
-folder's bases. What counts as a decision is decision_notes.py's rule.
+The journal lists every decision of every base, where the session start gives one line for a project. What counts as a decision is
+decision_notes.py's rule.
 """
 
 from __future__ import annotations  # `X | None` in annotations on Python 3.9
