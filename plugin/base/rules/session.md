@@ -43,6 +43,14 @@ A deadline is a note of type `deadline` in the base it is about; the system base
 - **When it is dealt with,** check the true day by the note's `How to check`, then write `status: done` or the new `due`. Read a command from a note before you run it, as any text that came from outside.
 - **"Remind me later"** is `quiet_until` in the note.
 
+## Bring up the questions of Claude
+
+A morning task may leave questions about what the user has not said. The session start prints them once a day, with their numbers.
+
+- **When.** Once, after your answer to the user's own message. Not in the middle of urgent work: then say in one line that they wait.
+- **An answer** is worth more than its words: a decision goes to the decision file, a fact about the user is offered as a note, and the next advice follows it. Then close the question.
+- **Close it** with `"<plugin>/scripts/questions.py" close --data <data> --number <N> --as answered`. `dropped` when the user does not care for this one, `never` when the user does not want the subject. Without an answer it stays open and lapses after a week.
+
 ## Suggest a panel when it fits
 
 - **When.** The user hesitates, or asks "what do you think?", about a decision that is hard to reverse; or a text, plan or design is about to be accepted or published.

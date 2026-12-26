@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from base_reader import Fault, Overview, Project
 from deadline_notes import Loudness, find_loudness
 from decision_notes import Decision, newest_first
+from question_store import Question
 
 DAYS = 7
 # The digest is in the context of every session, so each list has an end. The journal has none.
@@ -18,6 +19,9 @@ MAX_HOME_TITLES = 5
 MAX_PROJECTS = 20
 MAX_FAR_DEADLINES = 10
 MAX_PLACES = 10
+
+# A morning is missed when the computer was off; two in a row mean that the task does not run.
+MAX_MORNINGS_MISSED = 1
 
 
 def render_deadlines(*, overview: Overview, today: date, told_today: set[str]) -> list[str]:
@@ -47,6 +51,51 @@ def render_deadlines(*, overview: Overview, today: date, told_today: set[str]) -
         lines.append("sodan: begin your next answer with the deadlines marked !, before anything else, and offer to deal with them.")
 
     return lines
+
+
+def render_near_deadlines(*, overview: Overview, today: date) -> list[str]:
+    """The near and past ones alone, for a notification, which has no room for paths."""
+    near = [d for d in overview.deadlines if find_loudness(deadline=d, today=today) is Loudness.FIRST]
+
+    return [f"{_describe_distance((d.due - today).days)}: {d.title}" for d in sorted(near, key=lambda d: (d.due, d.title))]
+
+
+def render_questions(*, questions: list[Question], told_today: set[str]) -> list[str]:
+    """The questions that wait. The first session of a day brings them up, the later ones only know of them."""
+    if not questions:
+        return []
+
+    new = [question for question in questions if question.key not in told_today]
+    told = [str(question.number) for question in questions if question.key in told_today]
+    lines = []
+
+    if new:
+        lines.append("sodan: Claude looked over the work and asks. Bring these up once, after your answer to the user's own message:")
+        lines += [f"  {question.number}. {question.text}  (why Claude asks: {question.reason})" for question in new]
+
+    if told:
+        count = "1 question of Claude, told today, still waits" if len(told) == 1 else f"{len(told)} questions of Claude, told today, still wait"
+        lines.append(f"sodan: {count}: {', '.join(told)}. `questions.py list` prints them when the user asks.")
+
+    return lines
+
+
+def render_morning(*, report: dict | None, today: date, told_today: set[str]) -> list[str]:
+    """One line a day when the morning task stopped running or a part of it failed. Without a report the user has no such task."""
+    if report is None or find_morning_key(report) in told_today:
+        return []
+
+    if (today - date.fromisoformat(report["ran_on"])).days > MAX_MORNINGS_MISSED:
+        return [f"sodan: the morning task last ran on {report['ran_on']}. Tell the user, and offer to look why."]
+
+    if report["failed"]:
+        return [f"sodan: the morning task of {report['ran_on']} failed in: {', '.join(report['failed'])}. Tell the user, and offer to look why."]
+
+    return []
+
+
+def find_morning_key(report: dict) -> str:
+    return f"morning {report['ran_on']}: {', '.join(report['failed'])}"
 
 
 def find_first(*, overview: Overview, today: date) -> set[str]:

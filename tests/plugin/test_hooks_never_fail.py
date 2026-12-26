@@ -29,6 +29,7 @@ IMPORTS = {
         "scripts/kbdd_client.py",
         "scripts/decision_notes.py",
         "scripts/deadline_notes.py",
+        "scripts/question_store.py",
     ],
     "hooks/session_end.py": ["hooks/sodan_state.py"],
     "hooks/subagent_stop.py": ["hooks/sodan_state.py"],
