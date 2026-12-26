@@ -59,3 +59,10 @@ def test_the_source_section_is_in_the_bases_language():
     assert "The whole note is in the base's language" in WRITE
     assert "the source section included" in WRITE
     assert "in the base's language: the session id and date" in WRITE
+
+
+def test_a_deadline_is_not_taken_out_of_its_base_before_the_merge():
+    # The session start reads the base's own tree, so a deadline that waits in a pull request would be silent.
+    text = (Path(__file__).resolve().parents[2] / "plugin" / "skills" / "wrap-up" / "SKILL.md").read_text()
+
+    assert "A note of type `deadline` stays in the base's own tree while its PR is open" in text

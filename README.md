@@ -129,7 +129,7 @@ After setup, sodan writes in your bases only: a note at your "yes", a `journal/`
 
 sodan is free. It costs tokens of your Claude plan, as any session does:
 
-- **Every session:** a little over 2,000 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 800 for the session rules, and about 300 for the digest of 42 bases, seven of whose projects decided something that week. kbdd's tool descriptions and sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes about 1 s with 42 bases.
+- **Every session:** about 2,600 tokens at the start: about 800 for the descriptions of the skills and the panel's roles, about 1,500 for the session rules, and about 300 for the digest of some forty bases, seven of whose projects decided something that week. kbdd's tool descriptions and sodan's block in `~/.claude/CLAUDE.md` come on top and are not in these numbers. The hooks call no model; the session start takes about 1 s with some forty bases.
 - **A skill, when you call it:** about 5,000 tokens for a wrap-up, about 4,000 for the interview, about 2,700 for setup, about 1,600 for a panel's conductor, about 500 for the journal and as much again for its list.
 - **The questions of the morning,** if you switch them on: one request a day, at most about 160,000 characters of your decisions and the texts you add: some 40,000 tokens in English, and more in most other languages.
 - **A panel:** about 500,000 subagent tokens for three critics and a judge, more with more roles. The session names the roles and the cost first and convenes the panel only at your "yes".
@@ -140,7 +140,7 @@ The numbers are estimates; [plugin/README.md](plugin/README.md) tells how each w
 
 sodan has no server, no account and no telemetry: nothing is sent to its author. The hooks call no model and open no network connection: they read and write files in `~/.sodan` and start kbdd, a local program.
 
-What a session reads from your bases becomes part of the conversation: the titles of recent decisions and deadlines of all your bases at the start, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
+What a session reads from your bases becomes part of the conversation: the titles of recent decisions and deadlines of all your bases at the start, the morning questions when you use them, and each note the session opens. So it reaches the model as everything in a Claude Code session does.
 
 The questions of the morning, when you run them, send the text of your decisions of the last two days, the files you name and the earlier questions to Claude through your own Claude Code.
 

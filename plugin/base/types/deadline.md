@@ -9,6 +9,7 @@ A deadline note records one day that must not be missed: a key or a certificate 
 
 ## The front matter
 
+- `type`: `deadline`. Without it the note gets the default type of its base, and its day is not looked at.
 - `due`: the day, written as `2027-03-04`.
 - `warn_days`: how many days before that day to begin. Left out, it is 30.
 - `quiet_until`: a day before which the user wants no word. Left out as a rule.

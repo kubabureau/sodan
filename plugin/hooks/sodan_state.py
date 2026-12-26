@@ -134,9 +134,11 @@ def meta_in(path: Path) -> dict:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return {}
+
+    return meta if isinstance(meta, dict) else {}
 
 
 @dataclass
